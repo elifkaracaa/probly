@@ -2,17 +2,24 @@
 
 uncertainty = -mean token log likelihood of the greedy answer (length-normalised).
 Reads the cache only, so it needs no model and costs nothing extra.
-Plugin version of scripts/baseline_likelihood.py.
+The summed version (no length normalisation) is the msp plugin.
 """
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from transformers import PreTrainedModel, PreTrainedTokenizerBase
+
 NAME = "likelihood_mean"
-FAMILY = "baseline"
-NEEDS_MODEL = False
 
 
-def score(rows, model=None, tok=None) -> dict:
+def score(
+    rows: list[dict[str, Any]],
+    model: PreTrainedModel | None = None,
+    tok: PreTrainedTokenizerBase | None = None,
+) -> dict[str, Any]:
     """Uncertainty = minus the mean log likelihood of the greedy answer."""
     return {
         "method": NAME,

@@ -33,7 +33,7 @@ def validate_scores(record: dict, expected_ids: list[int] | None = None) -> list
     if record["answer"] != "greedy":
         problems.append(f"answer must be 'greedy', got {record['answer']!r}")
 
-    for i, (u, failed) in enumerate(zip(record["uncertainty"], record["failed"])):
+    for i, (u, failed) in enumerate(zip(record["uncertainty"], record["failed"], strict=True)):
         if not isinstance(u, (int, float)) or math.isnan(u) or math.isinf(u):
             problems.append(f"uncertainty[{i}] is not a finite number: {u!r}")
         elif failed and u != 1.0:
@@ -52,7 +52,7 @@ def save_scores(record: dict, run: str = "qwen0.5b", expected_ids: list[int] | N
         raise ValueError("invalid scores: " + "; ".join(problems))
     path = RESULTS_ROOT / run / f"{record['method']}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(record, indent=2))
+    path.write_text(json.dumps(record, indent=2) + "\n")  # end with a newline, as the end-of-file hook wants
     return path
 
 

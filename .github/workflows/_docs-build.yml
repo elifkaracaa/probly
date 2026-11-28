@@ -41,7 +41,7 @@ jobs:
             # from the nearest git tag, so it needs the full history.
             fetch-depth: 0
       - name: Set up Python and uv
-        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884  # v10.3.0
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
         with:
           python-version: "3.13"
           enable-cache: true
@@ -80,6 +80,17 @@ jobs:
         if: inputs.docs-cache
         run: |
           [ -d docs/source/auto_examples ] || exit 0
+          # gallery sections whose source folder has no README are leftovers
+          # (e.g. a moved example folder); images/ holds the top-level thumbnails
+          for dir in docs/source/auto_examples/*/; do
+            name="$(basename "$dir")"
+            [ "$name" = images ] && continue
+            if [ ! -f "examples/$name/README.txt" ] && [ ! -f "examples/$name/README.rst" ] \
+               && [ ! -f "examples/$name/GALLERY_HEADER.rst" ]; then
+              echo "removing stale gallery folder $dir"
+              rm -rf "$dir"
+            fi
+          done
           find docs/source/auto_examples -name 'plot_*.rst' | while read -r rst; do
             rel="${rst#docs/source/auto_examples/}"
             if [ ! -f "examples/${rel%.rst}.py" ]; then
