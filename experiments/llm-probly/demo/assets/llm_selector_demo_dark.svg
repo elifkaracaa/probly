@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 232" font-family="system-ui, sans-serif">
+<text x="20" y="30" font-size="16" font-weight="600" fill="#e6e6e6">Selector choice per model</text>
+<text x="560" y="30" font-size="12" fill="#9a9a9a">reliability (1 - ECE)</text>
+<text x="20" y="66" font-size="14" fill="#e6e6e6">Qwen2.5-0.5B-Instruct</text>
+<text x="250" y="66" font-size="14" fill="#5fa8ff">likelihood_mean</text>
+<rect x="560" y="54" width="160" height="12" rx="6" fill="#333"/>
+<rect x="560" y="54" width="145.5" height="12" rx="6" fill="#5fa8ff"/>
+<text x="755" y="65" font-size="12" fill="#9a9a9a" text-anchor="end">0.91</text>
+<text x="20" y="110" font-size="14" fill="#e6e6e6">Qwen2.5-1.5B-Instruct</text>
+<text x="250" y="110" font-size="14" fill="#5fa8ff">likelihood_mean</text>
+<rect x="560" y="98" width="160" height="12" rx="6" fill="#333"/>
+<rect x="560" y="98" width="144.8" height="12" rx="6" fill="#5fa8ff"/>
+<text x="755" y="109" font-size="12" fill="#9a9a9a" text-anchor="end">0.91</text>
+<text x="20" y="154" font-size="14" fill="#e6e6e6">Qwen2.5-3B-Instruct</text>
+<text x="250" y="154" font-size="14" fill="#5fa8ff">p_true_zeroshot</text>
+<rect x="560" y="142" width="160" height="12" rx="6" fill="#333"/>
+<rect x="560" y="142" width="143.6" height="12" rx="6" fill="#5fa8ff"/>
+<text x="755" y="153" font-size="12" fill="#9a9a9a" text-anchor="end">0.90</text>
+<text x="20" y="198" font-size="14" fill="#e6e6e6">Qwen2.5-7B-Instruct</text>
+<text x="250" y="198" font-size="14" fill="#5fa8ff">mean_token_entropy</text>
+<rect x="560" y="186" width="160" height="12" rx="6" fill="#333"/>
+<rect x="560" y="186" width="139.8" height="12" rx="6" fill="#5fa8ff"/>
+<text x="755" y="197" font-size="12" fill="#9a9a9a" text-anchor="end">0.87</text>
+</svg>
