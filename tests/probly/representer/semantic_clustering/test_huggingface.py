@@ -23,7 +23,12 @@ from probly.representation.text_generation.torch import (
     TorchTextGenerationSample,
     TorchTextGenerationSampleSample,
 )
-from probly.representer.semantic_clustering.huggingface import DEFAULT_NLI_MODEL, HFGreedySemanticClusterer
+from probly.representer.semantic_clustering.huggingface import (
+    DEFAULT_NLI_MODEL,
+    HFGreedySemanticClusterer,
+    expand_unique_nli,
+    unique_statements,
+)
 
 
 class FakeTokenizer:
@@ -336,3 +341,94 @@ def test_pairwise_nli_single_statement_needs_no_model_call() -> None:
 
     assert matrix.shape == (1, 1, 3)
     assert model.calls == []
+
+
+def test_pairwise_nli_deduplicate_scores_each_distinct_pair_once() -> None:
+    texts = ["a", "b", "a", "c", "b"]
+    pairs = {("a", "b"): 2, ("b", "a"): 1, ("a", "c"): 0, ("c", "a"): 1, ("b", "c"): 2, ("c", "b"): 2}
+
+    tokenizer = FakeTokenizer()
+    clusterer = HFGreedySemanticClusterer(FakeNLIModel(_labels_for(tokenizer, pairs)), tokenizer)
+    matrix = clusterer.pairwise_nli(texts)
+
+    scored = [pair for call in tokenizer.pair_calls for pair in call]
+    assert sorted(scored) == sorted((p, h) for p in "abc" for h in "abc" if p != h)  # 3 * 2, not 5 * 4
+    entailment = torch.tensor([0.0, 0.0, 1.0])
+    torch.testing.assert_close(matrix[0, 2], entailment)
+    torch.testing.assert_close(matrix[4, 1], entailment)
+    assert torch.isnan(matrix[torch.arange(5), torch.arange(5)]).all()
+
+    full_tokenizer = FakeTokenizer()
+    full_clusterer = HFGreedySemanticClusterer(FakeNLIModel(_labels_for(full_tokenizer, pairs)), full_tokenizer)
+    full = full_clusterer.pairwise_nli(texts, deduplicate=False)
+    assert len([pair for call in full_tokenizer.pair_calls for pair in call]) == 5 * 4
+    distinct = torch.tensor([[a != b for b in texts] for a in texts])
+    torch.testing.assert_close(matrix[distinct], full[distinct])
+
+
+def test_pairwise_nli_deduplicate_all_identical_needs_no_model_call() -> None:
+    model = FakeNLIModel()
+    clusterer = HFGreedySemanticClusterer(model, FakeTokenizer())
+
+    matrix = clusterer.pairwise_nli(["Paris", "Paris", "Paris"])
+
+    assert model.calls == []
+    off_diagonal = ~torch.eye(3, dtype=torch.bool)
+    assert torch.equal(matrix[off_diagonal], torch.tensor([[0.0, 0.0, 1.0]] * 6))  # every pair is entailment
+
+
+def test_unique_statements_and_expand_unique_nli() -> None:
+    unique, inverse = unique_statements(["x", "y", "x"])
+    assert unique == ["x", "y"]
+    assert inverse.tolist() == [0, 1, 0]
+
+    unique_matrix = torch.full((2, 2, 3), float("nan"))
+    unique_matrix[0, 1] = torch.tensor([0.7, 0.2, 0.1])
+    unique_matrix[1, 0] = torch.tensor([0.1, 0.8, 0.1])
+    matrix = expand_unique_nli(unique_matrix, inverse)
+
+    assert matrix.shape == (3, 3, 3)
+    torch.testing.assert_close(matrix[2, 1], unique_matrix[0, 1])
+    torch.testing.assert_close(matrix[1, 2], unique_matrix[1, 0])
+    torch.testing.assert_close(matrix[0, 2], torch.tensor([0.0, 0.0, 1.0]))
+
+
+def test_pairwise_nli_many_matches_one_call_per_group() -> None:
+    # The first group has the longest texts, so sorting by length reorders the pairs across groups.
+    groups = [["a long answer", "z", "a long answer"], ["bb", "c"], ["d"]]
+    contexts = ["Q?", None, None]
+    texts = ["Q? a long answer", "Q? z", "bb", "c"]
+    pairs = {(p, h): (len(p) + 2 * len(h)) % 3 for p in texts for h in texts if p != h}
+    tokenizer = FakeTokenizer()
+    clusterer = HFGreedySemanticClusterer(FakeNLIModel(_labels_for(tokenizer, pairs)), tokenizer, batch_size=3)
+
+    many = clusterer.pairwise_nli_many(groups, contexts=contexts)
+    single = [clusterer.pairwise_nli(g, context=c) for g, c in zip(groups, contexts, strict=True)]
+
+    assert [m.shape for m in many] == [(3, 3, 3), (2, 2, 3), (1, 1, 3)]
+    for got, expected in zip(many, single, strict=True):
+        torch.testing.assert_close(got, expected, equal_nan=True)
+    # Every cell holds the label of its own pair, although the pairs were sorted by length for batching.
+    for matrix, group, context in zip(many, groups, contexts, strict=True):
+        prefixed = [t if context is None else f"{context} {t}" for t in group]
+        for a, premise in enumerate(prefixed):
+            for b, hypothesis in enumerate(prefixed):
+                if premise != hypothesis:
+                    assert matrix[a, b].argmax().item() == pairs[(premise, hypothesis)]
+
+
+def test_pairwise_nli_many_shares_model_calls_across_groups() -> None:
+    model = FakeNLIModel()
+    clusterer = HFGreedySemanticClusterer(model, FakeTokenizer(), batch_size=32)
+
+    clusterer.pairwise_nli_many([["a", "b"], ["c", "d"], ["e", "f"]])
+
+    assert len(model.calls) == 1  # 6 pairs of 3 groups in one batch
+
+
+def test_pairwise_nli_many_edge_cases() -> None:
+    clusterer = HFGreedySemanticClusterer(FakeNLIModel(), FakeTokenizer())
+
+    assert clusterer.pairwise_nli_many([]) == []
+    with pytest.raises(ValueError, match="contexts"):
+        clusterer.pairwise_nli_many([["a"], ["b"]], contexts=["q"])

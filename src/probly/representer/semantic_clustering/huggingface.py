@@ -38,6 +38,39 @@ NLI_LABELS = ("contradiction", "neutral", "entailment")
 """Order of the last axis of :meth:`HFSemanticClusterer.pairwise_nli` matrices."""
 
 
+def unique_statements(statements: Sequence[str]) -> tuple[list[str], torch.Tensor]:
+    """Return the distinct statements in order of first appearance and where each statement went.
+
+    Args:
+        statements: Texts that may contain exact duplicates.
+
+    Returns:
+        ``(unique, inverse)`` with ``unique[inverse[i]] == statements[i]`` for every ``i``.
+    """
+    position: dict[str, int] = {}
+    inverse = [position.setdefault(text, len(position)) for text in statements]
+    return list(position), torch.tensor(inverse, dtype=torch.long)
+
+
+def expand_unique_nli(unique_matrix: torch.Tensor, inverse: torch.Tensor) -> torch.Tensor:
+    """Expand an NLI matrix over distinct statements back to all statements.
+
+    Args:
+        unique_matrix: ``(u, u, 3)`` matrix over the distinct statements (see :func:`unique_statements`).
+        inverse: ``(n,)`` index of the distinct statement of every statement.
+
+    Returns:
+        ``(n, n, 3)`` matrix. Pairs of identical statements are entailment with probability 1,
+        the diagonal is NaN and every other entry is copied from ``unique_matrix``.
+    """
+    matrix = unique_matrix[inverse[:, None], inverse[None, :]].clone()
+    same = inverse[:, None] == inverse[None, :]
+    matrix[same] = torch.tensor([0.0, 0.0, 1.0], dtype=matrix.dtype)
+    n = inverse.shape[0]
+    matrix[torch.arange(n), torch.arange(n)] = float("nan")
+    return matrix
+
+
 def _canonical_label_name(label: object) -> int | None:
     normalized = str(label).lower().replace("_", " ").replace("-", " ")
     if "contradiction" in normalized:
@@ -306,19 +339,24 @@ class HFSemanticClusterer(Representer[Any, Any, torch.Tensor, SemanticClusterOut
         statements: Sequence[str] | np.ndarray,
         *,
         context: str | None = None,
+        deduplicate: bool = True,
     ) -> torch.Tensor:
         """Score every ordered pair of statements with the NLI model.
 
         Every ordered pair is scored once, so the matrix can be shared by every method that needs
         semantic agreement (for example semantic entropy, discrete semantic entropy and
-        graph-based measures) instead of each method calling the NLI model again. The model's
-        output columns are mapped to contradiction, neutral and entailment by the label names in
-        its ``config.id2label``, so models with another label order give the same matrix layout.
+        graph-based measures) instead of each method calling the NLI model again.
+
+        With ``deduplicate=True`` identical statements are sent to the model only once: for ``u``
+        distinct statements the model scores ``u * (u - 1)`` pairs instead of ``n * (n - 1)``, and
+        a pair of identical statements is set to entailment (probability 1) without a model call.
 
         Args:
             statements: The ``n`` texts to compare, for example a greedy answer followed by samples.
             context: Optional text placed in front of every premise and hypothesis, separated by a
                 space (for example the question the statements answer).
+            deduplicate: Score identical statements only once (see above). Set to False to send
+                every pair to the model, including pairs of identical statements.
 
         Returns:
             A float32 CPU tensor of shape ``(n, n, 3)``. Entry ``[a, b]`` holds the probabilities of
@@ -337,13 +375,64 @@ class HFSemanticClusterer(Representer[Any, Any, torch.Tensor, SemanticClusterOut
         if texts.ndim != 1:
             msg = "statements must be one-dimensional."
             raise ValueError(msg)
-        texts = np.asarray([str(t) if context is None else f"{context} {t}" for t in texts], dtype=object)
-        n = texts.shape[0]
-        matrix = torch.full((n, n, 3), float("nan"), dtype=torch.float32)
-        pairs = torch.nonzero(~torch.eye(n, dtype=torch.bool), as_tuple=False)
-        if pairs.numel() > 0:
-            matrix[pairs[:, 0], pairs[:, 1]] = self._predict_pair_probabilities(texts, pairs)
-        return matrix
+        return self.pairwise_nli_many([texts.tolist()], contexts=[context], deduplicate=deduplicate)[0]
+
+    def pairwise_nli_many(
+        self,
+        groups: Sequence[Sequence[str]],
+        *,
+        contexts: Sequence[str | None] | None = None,
+        deduplicate: bool = True,
+    ) -> list[torch.Tensor]:
+        """Score the ordered pairs of several groups of statements in shared model batches.
+
+        Gives the same matrices as calling :meth:`pairwise_nli` once per group, but the pairs of
+        all groups are sent to the model together, so batches stay full even when one group has
+        only a few pairs. The pairs are ordered by text length before batching, so that pairs of
+        similar length share a batch and less padding is computed.
+
+        Args:
+            groups: One sequence of statements per group, for example the answers to one question.
+            contexts: Optional context per group (see ``context`` in :meth:`pairwise_nli`).
+            deduplicate: Score identical statements of a group only once (see :meth:`pairwise_nli`).
+
+        Returns:
+            One ``(n_g, n_g, 3)`` matrix per group, as returned by :meth:`pairwise_nli`.
+        """
+        if contexts is None:
+            contexts = [None] * len(groups)
+        if len(contexts) != len(groups):
+            msg = f"got {len(contexts)} contexts for {len(groups)} groups."
+            raise ValueError(msg)
+
+        all_texts: list[str] = []
+        layouts: list[tuple[int, torch.Tensor | None]] = []
+        all_pairs: list[torch.Tensor] = []
+        for group, context in zip(groups, contexts, strict=True):
+            texts = [str(text) if context is None else f"{context} {text}" for text in group]
+            inverse = None
+            if deduplicate:
+                texts, inverse = unique_statements(texts)
+            start, size = len(all_texts), len(texts)
+            all_texts.extend(texts)
+            all_pairs.append(torch.nonzero(~torch.eye(size, dtype=torch.bool), as_tuple=False) + start)
+            layouts.append((size, inverse))
+
+        pairs = torch.cat(all_pairs) if all_pairs else torch.empty((0, 2), dtype=torch.long)
+        lengths = torch.tensor([len(all_texts[a]) + len(all_texts[b]) for a, b in pairs.tolist()])
+        order = torch.argsort(lengths, stable=True)
+        probabilities = torch.empty((pairs.shape[0], 3), dtype=torch.float32)
+        probabilities[order] = self._predict_pair_probabilities(np.asarray(all_texts, dtype=object), pairs[order])
+
+        matrices: list[torch.Tensor] = []
+        cursor = 0
+        for size, inverse in layouts:
+            matrix = torch.full((size, size, 3), float("nan"), dtype=torch.float32)
+            local = torch.nonzero(~torch.eye(size, dtype=torch.bool), as_tuple=False)
+            matrix[local[:, 0], local[:, 1]] = probabilities[cursor : cursor + local.shape[0]]
+            cursor += local.shape[0]
+            matrices.append(matrix if inverse is None else expand_unique_nli(matrix, inverse))
+        return matrices
 
     @abstractmethod
     def _cluster_row(self, statements: np.ndarray) -> torch.Tensor:
