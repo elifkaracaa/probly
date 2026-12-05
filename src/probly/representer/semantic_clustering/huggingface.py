@@ -365,11 +365,11 @@ class HFSemanticClusterer(Representer[Any, Any, torch.Tensor, SemanticClusterOut
             ``[b, a]`` can differ. The diagonal is NaN.
 
         Example:
-            Score three answers once (downloads the NLI model on first use)::
+            Score three answers once and cluster them (downloads the NLI model on first use)::
 
                 clusterer = HFGreedySemanticClusterer.from_model_name()
-                matrix = clusterer.pairwise_nli(["Paris", "It is Paris.", "Lyon"])
-                matrix[0, 2]  # contradiction, neutral, entailment of "Paris" -> "Lyon"
+                matrix = clusterer.pairwise_nli(["Paris", "paris", "Lyon"])
+                HFGreedySemanticClusterer.cluster_nli_matrix(matrix)  # tensor([0, 0, 1])
         """
         texts = np.asarray(statements, dtype=object)
         if texts.ndim != 1:
@@ -552,6 +552,44 @@ class HFGreedySemanticClusterer(HFSemanticClusterer):
         has_no_contradiction = torch.all(label_pairs != _CONTRADICTION, dim=1)
         is_not_neutral_neutral = ~torch.all(label_pairs == _NEUTRAL, dim=1)
         return has_no_contradiction & is_not_neutral_neutral
+
+    @classmethod
+    def cluster_nli_matrix(cls, matrix: torch.Tensor) -> torch.Tensor:
+        """Cluster statements from a precomputed pairwise NLI matrix.
+
+        Uses the same greedy rule as calling the clusterer on the texts. Statements are visited in
+        order; each statement without a cluster starts a new one, and every later statement without
+        a cluster joins it if neither direction is a contradiction and the two directions are not
+        both neutral. Labels are the argmax over the last axis. Reading a shared matrix gives the
+        same clusters without any further NLI call.
+
+        Args:
+            matrix: Tensor of shape ``(n, n, 3)`` as returned by :meth:`pairwise_nli`, with the last
+                axis ordered as ``NLI_LABELS``. The diagonal is ignored.
+
+        Returns:
+            A long tensor of shape ``(n,)`` with cluster ids ``0, 1, ...`` in order of first
+            appearance.
+        """
+        if matrix.ndim != 3 or matrix.shape[0] != matrix.shape[1] or matrix.shape[2] != 3:
+            msg = f"matrix must have shape (n, n, 3), got {tuple(matrix.shape)}."
+            raise ValueError(msg)
+
+        n = matrix.shape[0]
+        labels = torch.argmax(torch.nan_to_num(matrix, nan=0.0), dim=-1).cpu()
+        semantic_ids = torch.full((n,), -1, dtype=torch.long)
+        next_id = 0
+        for i in range(n):
+            if semantic_ids[i].item() != -1:
+                continue
+            semantic_ids[i] = next_id
+            candidates = torch.nonzero(semantic_ids[i + 1 :] == -1, as_tuple=False).flatten() + i + 1
+            if candidates.numel() > 0:
+                label_pairs = torch.stack((labels[i, candidates], labels[candidates, i]), dim=1)
+                equivalent = cls._semantic_equivalence_mask(label_pairs)
+                semantic_ids[candidates[equivalent]] = next_id
+            next_id += 1
+        return semantic_ids
 
     @override
     def _cluster_row(self, statements: np.ndarray) -> torch.Tensor:

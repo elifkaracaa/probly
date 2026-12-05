@@ -343,6 +343,50 @@ def test_pairwise_nli_single_statement_needs_no_model_call() -> None:
     assert model.calls == []
 
 
+def test_cluster_nli_matrix_matches_direct_clustering() -> None:
+    pairs = {
+        ("a", "b"): 2,
+        ("b", "a"): 1,
+        ("a", "c"): 1,
+        ("c", "a"): 1,
+        ("a", "d"): 2,
+        ("d", "a"): 2,
+        ("c", "e"): 2,
+        ("e", "c"): 2,
+        ("b", "e"): 0,
+    }
+    texts = ["a", "b", "c", "d", "e"]
+
+    direct_tokenizer = FakeTokenizer()
+    direct = HFGreedySemanticClusterer(FakeNLIModel(_labels_for(direct_tokenizer, pairs)), direct_tokenizer)
+    expected = direct(
+        TorchTextGeneration(text=np.asarray(texts, dtype=object), log_likelihood=torch.zeros(5)),
+        axis=0,
+    ).group_ids
+
+    matrix_tokenizer = FakeTokenizer()
+    matrix_clusterer = HFGreedySemanticClusterer(FakeNLIModel(_labels_for(matrix_tokenizer, pairs)), matrix_tokenizer)
+    matrix = matrix_clusterer.pairwise_nli(texts)
+
+    assert torch.equal(HFGreedySemanticClusterer.cluster_nli_matrix(matrix), expected)
+    assert torch.equal(expected, torch.tensor([0, 0, 1, 0, 1]))
+
+
+def test_cluster_nli_matrix_on_hand_made_matrix() -> None:
+    contradiction, neutral, entailment = torch.eye(3)
+    matrix = torch.full((3, 3, 3), float("nan"))
+    matrix[0, 1], matrix[1, 0] = entailment, entailment
+    matrix[0, 2], matrix[2, 0] = neutral, neutral
+    matrix[1, 2], matrix[2, 1] = contradiction, entailment
+
+    assert torch.equal(HFGreedySemanticClusterer.cluster_nli_matrix(matrix), torch.tensor([0, 0, 1]))
+
+
+def test_cluster_nli_matrix_rejects_wrong_shape() -> None:
+    with pytest.raises(ValueError, match="shape"):
+        HFGreedySemanticClusterer.cluster_nli_matrix(torch.zeros((2, 3, 3)))
+
+
 def test_pairwise_nli_deduplicate_scores_each_distinct_pair_once() -> None:
     texts = ["a", "b", "a", "c", "b"]
     pairs = {("a", "b"): 2, ("b", "a"): 1, ("a", "c"): 0, ("c", "a"): 1, ("b", "c"): 2, ("c", "b"): 2}
@@ -373,8 +417,7 @@ def test_pairwise_nli_deduplicate_all_identical_needs_no_model_call() -> None:
     matrix = clusterer.pairwise_nli(["Paris", "Paris", "Paris"])
 
     assert model.calls == []
-    off_diagonal = ~torch.eye(3, dtype=torch.bool)
-    assert torch.equal(matrix[off_diagonal], torch.tensor([[0.0, 0.0, 1.0]] * 6))  # every pair is entailment
+    assert torch.equal(HFGreedySemanticClusterer.cluster_nli_matrix(matrix), torch.tensor([0, 0, 0]))
 
 
 def test_unique_statements_and_expand_unique_nli() -> None:
