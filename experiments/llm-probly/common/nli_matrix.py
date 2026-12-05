@@ -71,8 +71,13 @@ FILE_LABELS = ("entail", "neutral", "contradict")
 """Order of the last axis inside ``.nli.npz`` files (kept from the first format so old readers keep working)."""
 
 
-NLI_MODELS = {"deberta-base": "microsoft/deberta-base-mnli", "deberta-large": "microsoft/deberta-large-mnli"}
-"""Short names of the NLI models compared in ``scripts/compare_nli_setups.py`` (any Hugging Face name works)."""
+NLI_MODELS = {
+    "deberta-base": "microsoft/deberta-base-mnli",
+    "deberta-large": "microsoft/deberta-large-mnli",
+    "roberta-large": "FacebookAI/roberta-large-mnli",
+}
+"""Short names of the NLI models compared in ``scripts/compare_nli_setups.py`` and
+``scripts/compare_semantic_models.py`` (any Hugging Face name works)."""
 DEFAULT_NLI_MODEL = "deberta-large"
 """Default NLI model of the experiments (see docs/methods.md "NLI setup").
 
