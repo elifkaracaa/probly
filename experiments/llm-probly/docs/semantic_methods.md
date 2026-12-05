@@ -294,6 +294,9 @@ is rejected with a message naming the probe. A run that finds every matrix in it
 not load the model, so the probes do not run there; every cached matrix still goes through the
 matrix invariants below (all 6405 matrices in the repo's cache files pass them, checked once on
 2026-12-04).
+`uv run python -m cli check-semantic` loads each semantic setup of the model comparison, runs the
+checks and records the outcome in `results/validation/semantic_models.json` (`semantic_probe:<tag>`),
+which the support levels (`cli support`, level 2) read.
 
 | Probe | Pair | Expected |
 |---|---|---|
