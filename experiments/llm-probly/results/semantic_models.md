@@ -1,6 +1,6 @@
 # Semantic models
 
-Which model builds the semantic space? TriviaQA-200, matrices from existing caches (no LLM run); written by `scripts/compare_semantic_models.py`. Reference: deberta-large (the benchmark default). "SE vs reference" is the paired bootstrap difference of SE AUROC (positive = better than the reference; tie = the 95 % interval contains 0). Spearman compares the scores per question, ARI the sample clusters per question (1 = same partition), averaged over the questions. s/question is stored with each matrix cache and was measured on the machine that built it, so it is not comparable between rows.
+Which model builds the semantic space? TriviaQA-200, matrices from existing caches (no LLM run); written by `scripts/compare_semantic_models.py`. Reference: deberta-large (the benchmark default). "SE vs reference" is the paired bootstrap difference of SE AUROC (positive = better than the reference; tie = the 95 % interval contains 0). Spearman compares the scores per question, ARI the sample clusters per question (1 = same partition), averaged over the questions. s/question is stored with each matrix cache and was measured on the machine that built it, so it is not comparable between rows. Under embeddings the graph measures (EigVal, DegMat, Ecc) read the cosine, not the threshold, so the two mpnet rows share them; only SE, DSE, NumSets and the clusters depend on the threshold.
 
 ## qwen0.5b (200 questions, accuracy 0.19)
 

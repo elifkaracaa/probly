@@ -23,7 +23,7 @@ other, so they form a stack: each starts from the previous one. Branch 5 is inde
 | 2 | `split/2-nli-dedup-batching` | branch 1 | `deduplicate=True`: identical statements go to the model once, identical pairs are entailment without a model call (`unique_statements`, `expand_unique_nli`); `pairwise_nli_many`: the pairs of many groups share model batches, sorted by length | `pairwise_nli_many.py` | 129 passed |
 | 3 | `split/3-cluster-nli-matrix` | branch 2 | `HFGreedySemanticClusterer.cluster_nli_matrix`: the clusterer's greedy rule applied to a shared matrix, so clusters need no further NLI call | `cluster_nli_matrix.py` | 132 passed |
 | 4 | `split/4-embedding-clusterer` | branch 3 | `HFEmbeddingSemanticClusterer` (a drop-in for the NLI clusterer that compares sentence embeddings by cosine similarity) and `cosine_to_nli_probabilities` | `embedding_semantic_clustering.py` | 140 passed |
-| 5 | `split/5-self-evaluation` | upstream `main` | `probly.representer.self_evaluation`: `HFSelfEvaluator`, p(True) of a causal LM in its own answer, with coverage (`plain_ab` and `chat_groups` modes) | `self_evaluation.py` | 167 passed |
+| 5 | `split/5-self-evaluation` | upstream `main` | `probly.representer.self_evaluation`: `HFSelfEvaluator`, p(True) of a causal LM in its own answer, with coverage (`plain_ab` and `chat_groups` modes); option token ids are read in context (after the prompt), and `min_coverage` turns answers with too little coverage into `p_true = nan` (from #147) | `self_evaluation.py` | 167 passed |
 
 Test counts are `pytest tests/probly/representer` on each branch.
 

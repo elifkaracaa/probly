@@ -239,7 +239,9 @@ def write_markdown(results: dict[str, dict], dataset: str, n: int) -> str:
             "reference; tie = the 95 % interval contains 0). Spearman compares the scores per question, ARI the "
             "sample clusters per question (1 = same partition), averaged over the questions. "
             "s/question is stored with each matrix cache and was measured on the machine that built it, "
-            "so it is not comparable between rows."
+            "so it is not comparable between rows. Under embeddings the graph measures (EigVal, DegMat, Ecc) "
+            "read the cosine, not the threshold, so the two mpnet rows share them; only SE, DSE, NumSets and the "
+            "clusters depend on the threshold."
         ),
     ]
     for model, res in results.items():
