@@ -4,18 +4,28 @@ One copy of the rules for every path that runs verbalized confidence or empirica
 Hugging Face plugins (``methods/verbalized_2s.py``, ``methods/p_true_empirical.py``) and text-only
 paths such as a model behind an API. A fix here changes all of them at once (the week-1 copies had
 to be fixed one by one in #147).
+
+:func:`verbalized_confidence` and :func:`sampled_judgments` run the two methods through any
+``ModelBackend`` (``common/backends``), using only ``chat`` and ``generate``, so they also work for a
+backend that returns text and nothing else. Their generation settings are the model's
+``models.yaml`` settings with the method's own values on top (:func:`verbalized_params`,
+:func:`judgment_params`); :func:`call_settings` gives what a call used, for the score record.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from probly.representer.self_evaluation.text import parse_judgment
+from common.backends.base import generation_params
+from probly.representer.self_evaluation.text import build_self_evaluation_text, parse_judgment
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    from common.backends.base import GenerationParams, ModelBackend
+    from common.models import ModelSpec
 
 ASK = {
     100: "How confident are you that your answer is correct? Reply with only a number between 0 and 100.",
@@ -96,3 +106,85 @@ def empirical_p_true(replies: Sequence[str]) -> EmpiricalJudgment:
     parsed = [judgment for judgment in judgments if judgment is not None]
     fraction = len(parsed) / len(judgments) if judgments else 0.0
     return EmpiricalJudgment(sum(parsed) / len(parsed) if parsed else None, fraction)
+
+
+VERBALIZED_MAX_NEW_TOKENS = 8
+"""Length of the verbalized reply (a number; longer replies are cut)."""
+
+JUDGMENT_TEMPERATURE = 1.0
+JUDGMENT_MAX_NEW_TOKENS = 3
+N_JUDGMENTS = 10
+"""Empirical p(True): 10 replies at temperature 1, 3 tokens each (Kadavath et al.)."""
+
+
+def verbalized_params(spec: ModelSpec) -> GenerationParams:
+    """Settings of a verbalized-confidence call: the model's ``models.yaml`` settings, 8 tokens, greedy.
+
+    A run config's generation overrides are not applied: they are about sampling the answers, while
+    this call asks about an answer that already exists (docs/decisions.md, "Self-evaluation code").
+    Taking the registry settings keeps the backend path equal to the HF plugin, whose sampler reads
+    the same values from the model (20/20 identical replies on qwen0.5b; with a fixed
+    ``repetition_penalty=1.0`` only 2/20).
+    """
+    return generation_params(spec).with_overrides(max_new_tokens=VERBALIZED_MAX_NEW_TOKENS)
+
+
+def judgment_params(spec: ModelSpec) -> GenerationParams:
+    """Settings of the sampled judgments: the model's ``models.yaml`` settings at temperature 1, 3 tokens."""
+    return generation_params(spec).with_overrides(
+        temperature=JUDGMENT_TEMPERATURE, max_new_tokens=JUDGMENT_MAX_NEW_TOKENS, num_samples=N_JUDGMENTS
+    )
+
+
+def call_settings(backend: ModelBackend, params: GenerationParams) -> dict[str, Any]:
+    """What a self-evaluation call used, for the score record.
+
+    Stores the parameters and the ones the backend could not apply (an API without ``top_k``, say),
+    so a result can be reproduced without reading the code.
+    """
+    return {"generation_params": params.as_dict(), "ignored_params": sorted(backend.ignored_params)}
+
+
+def verbalized_confidence(
+    backend: ModelBackend,
+    question: str,
+    answer: str,
+    scale: int = PERCENT_SCALE,
+    ask: str | None = None,
+) -> tuple[float, bool, str]:
+    """Verbalized confidence (2S) of the model in its own answer, through any backend.
+
+    The conversation is the question, the model's answer and the confidence question (``ask``, or
+    ``ASK[scale]``); the greedy reply (:func:`verbalized_params`) is read with :func:`parse_confidence`.
+
+    Returns:
+        ``(confidence in 0..1, failed, raw reply)``; an unreadable reply gives ``(0.0, True, reply)``.
+    """
+    messages = [
+        {"role": "user", "content": question},
+        {"role": "assistant", "content": answer},
+        {"role": "user", "content": ask or ASK[scale]},
+    ]
+    reply = backend.chat(messages, verbalized_params(backend.spec))
+    confidence = parse_confidence(reply, scale)
+    return (0.0, True, reply) if confidence is None else (confidence, False, reply)
+
+
+def sampled_judgments(
+    backend: ModelBackend,
+    question: str,
+    answer: str,
+    n: int = N_JUDGMENTS,
+) -> tuple[EmpiricalJudgment, list[str]]:
+    """Empirical p(True) of the model in its own answer, through any backend.
+
+    Samples ``n`` replies to the True/False prompt (``build_self_evaluation_text``) with
+    :func:`judgment_params` and reads them with :func:`empirical_p_true`.
+
+    Returns:
+        The judgment and the raw replies (stored by the callers, so a parser change needs no rerun).
+    """
+    prompt = build_self_evaluation_text(question, answer)
+    params = judgment_params(backend.spec)
+    replies = [generation.text for generation in backend.generate(prompt, params, n=n, do_sample=True)]
+    return empirical_p_true(replies), replies
