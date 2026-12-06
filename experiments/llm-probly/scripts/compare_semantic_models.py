@@ -219,7 +219,7 @@ def compare_model(model: str, n: int) -> dict:
             "same_clusters": float(np.mean([a == b for a, b in pairs])),
             "mean_clusters": float(np.mean([len(set(c)) for c in res.clusters])),
         }
-    return {"n": len(rows), "accuracy": float(correct.mean()), "setups": report}
+    return {"n": len(rows), "accuracy": float(correct.mean()), "reference": REFERENCE, "setups": report}
 
 
 def verdict(low: float, high: float) -> str:

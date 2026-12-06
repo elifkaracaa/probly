@@ -2,6 +2,7 @@
   "qwen0.5b": {
     "n": 200,
     "accuracy": 0.19,
+    "reference": "deberta-large",
     "setups": {
       "deberta-large": {
         "tag": "deberta-large",
@@ -143,6 +144,7 @@
   "qwen1.5b": {
     "n": 200,
     "accuracy": 0.375,
+    "reference": "deberta-large",
     "setups": {
       "deberta-large": {
         "tag": "deberta-large",
