@@ -157,6 +157,7 @@ class OpenAICompatibleClient:
         n: int = 1,
         temperature: float = 0.0,
         max_tokens: int = 64,
+        top_p: float | None = None,
         seed: int | None = None,
         stop: list[str] | None = None,
     ) -> list[str]:
@@ -171,6 +172,7 @@ class OpenAICompatibleClient:
             n: Number of completions.
             temperature: Sampling temperature; ``0`` gives the greedy answer.
             max_tokens: Maximum new tokens per completion.
+            top_p: Optional nucleus-sampling threshold; ``None`` leaves it to the server.
             seed: Optional base seed for reproducible sampling.
             stop: Optional stop sequences.
 
@@ -188,6 +190,8 @@ class OpenAICompatibleClient:
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
+        if top_p is not None:
+            payload["top_p"] = top_p
         if stop:
             payload["stop"] = stop
         if seed is not None:

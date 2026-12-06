@@ -37,6 +37,10 @@ def ignored_params(backend: str) -> frozenset[str]:
         from common.backends.hf import HFBackend  # noqa: PLC0415
 
         return HFBackend.ignored_params
+    if backend == "openai_compat":
+        from common.backends.openai_compat import OpenAICompatBackend  # noqa: PLC0415
+
+        return OpenAICompatBackend.ignored_params
     msg = f"backend {backend!r} is not implemented yet"
     raise ValueError(msg)
 
@@ -46,8 +50,8 @@ def load_backend(model: str | ModelSpec, *, device: str = "cpu", precision: str 
 
     Args:
         model: Short name from ``configs/registry/models.yaml`` or its ``ModelSpec``.
-        device: ``cpu``, ``mps`` or ``cuda``.
-        precision: ``float32``, ``float16`` or ``bfloat16``; ``None`` uses the model's default.
+        device: ``cpu``, ``mps`` or ``cuda`` (hf only).
+        precision: ``float32``, ``float16`` or ``bfloat16``; ``None`` uses the model's default (hf only).
 
     Raises:
         ValueError: If the model names a backend that is not implemented yet.
@@ -57,5 +61,9 @@ def load_backend(model: str | ModelSpec, *, device: str = "cpu", precision: str 
         from common.backends.hf import HFBackend  # noqa: PLC0415  (loads torch and transformers)
 
         return HFBackend.load(spec, device=device, precision=precision or spec.precision)
+    if spec.backend == "openai_compat":  # device and precision are the server's business
+        from common.backends.openai_compat import OpenAICompatBackend  # noqa: PLC0415
+
+        return OpenAICompatBackend.load(spec)
     msg = f"backend {spec.backend!r} of {spec.name} is not implemented yet"
     raise ValueError(msg)
