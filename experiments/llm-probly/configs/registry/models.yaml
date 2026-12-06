@@ -118,6 +118,7 @@ models:
     family: olmo2
     size: 1B
     license: apache-2.0
+    # very short answers; numbers re-tokenize differently (docs/model_backends.md, Family quirks)
 
   # Text-only backend (plan section 4.4): a local Ollama server, no Hugging Face weights.
   ollama-qwen0.5b:

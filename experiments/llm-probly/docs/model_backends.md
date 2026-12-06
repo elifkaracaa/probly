@@ -125,8 +125,33 @@ v3 keeps every v2 field, so all methods keep reading old caches. New:
 `common.generation.generate_answers` (used by the API and the semantic demo) now returns the raw
 fields too, but keeps the v2 tokenization until those callers move to the backend.
 
-`scripts/rescore_cache.py` (Day 3) adds the raw fields to v2 caches by teacher forcing the stored
-answers, without generating again.
+## Rescoring v2 caches
+
+`scripts/rescore_cache.py` turns a v2 cache into v3 without generating anything: every stored answer
+(greedy and samples) is put after its prompt and scored with one forward pass
+(`HFBackend.teacher_force`). The v2 fields and labels stay untouched, so results computed from them do
+not change.
+
+    uv run python -m scripts.rescore_cache --model qwen0.5b --n 200
+    uv run python -m scripts.rescore_cache --model qwen0.5b --n 200 --dataset mmlu
+
+- A text does not always show which tokens generation scored: the answer stops at the first token
+  with a newline, and that token can carry text (`".\n"` ends `"Paris."` without scoring the dot).
+  The number of scored tokens is known from the cache (greedy: the token list; samples:
+  `ll_sum / ll_mean`), so a text whose plain tokenization gives another count is scored up to the
+  stop token of `text + "\n"` instead. Answers that match neither are counted in the report.
+- The cache must have been sampled with the settings of the model's `models.yaml` entry (see below),
+  because the v3 meta records those as `generation_params`. Otherwise the script stops; `--force`
+  rescores anyway and records the cache's real settings.
+- The meta becomes a v3 meta with `logprob_source: processed_generated_raw_teacher_forced` and a
+  `rescored` entry (date, device, versions); the old environment and run times are kept.
+- `<cache>.rescore.json` is the diff report: mean and largest |raw - processed| of `greedy_ll_mean`,
+  `greedy_ll_sum`, the mean token entropy and `samples_ll_mean`, their Spearman correlation, and the
+  token count mismatches.
+- `--verify K` (default 5) generates the greedy answer of the first K questions again and compares
+  its raw log-probs from generation with teacher forcing of the same text. The largest difference is
+  recorded as `logprob_agreement` in `results/validation/<model>.json` (`common.support`, passes at
+  most 1e-4).
 
 ## Reproducing v2 caches
 
@@ -148,13 +173,21 @@ overrides, which `cache_tag` keeps apart from the default cache.
 
 ## Family quirks
 
-Filled in on Day 4 from 5-question smoke runs.
+From `scripts/smoke_models.py`: 5 TriviaQA questions per model, a greedy answer and 3 samples each,
+CPU, float32 (`results/smoke/<model>.json`, table in `results/smoke/summary.md`). A model passes
+when every greedy answer has text and every raw and processed value is finite; everything else is
+reported as a quirk. Run it again for a model with
+`uv run python -m scripts.smoke_models --models <name>`; the summary is rebuilt from all JSON files,
+so runs on different machines add up.
 
-| Model | Chat template | BOS | Stop | Option tokens | Notes |
+| Model | Smoke | Prompt end (chat template) | BOS | Own sampling settings (ignored since G2) | Notes |
 |---|---|---|---|---|---|
-| qwen3-1.7b | | | | | `enable_thinking: false` |
-| llama3.2-1b / 3b | | | | | gated, access pending (4 Dec) |
-| gemma3-1b | | | | | gated, access accepted; bfloat16 |
-| phi4-mini | | | | | built into transformers; `trust_remote_code` only if loading fails |
-| olmo2-1b | | | | | fallback if a gated family has no access |
-| ollama-qwen0.5b | | | | | `openai_compat`, text only |
+| qwen3-1.7b | passed: 20/20 answers, 0 at the token limit, teacher forcing agrees (8e-6) | `<\|im_start\|>assistant\n<think>\n\n</think>\n\n` | none | temperature 0.6, top_p 0.95, top_k 20 | `enable_thinking: false` works: the template writes an empty think block and no answer contains one. Short answers (2.2 tokens). |
+| olmo2-1b | passed: 20/20 answers, 0 at the token limit | `<\|assistant\|>\n` | `<\|endoftext\|>`, written by the template (also the EOS id) | none | Very short answers (1.8 tokens), sometimes cut by the model's own EOS ("Fort", "John F."); one sample in an earlier run was empty (EOS as first token). Numbers re-tokenize differently: generated `183`+`0`, the text gives `18`+`30` with the same count, so teacher forcing of stored texts is not exact for this tokenizer (new caches take raw values from generation, so they are not affected). |
+| llama3.2-1b / 3b | not run | | | | gated, access pending |
+| gemma3-1b | not run | | | | gated; needs a Hugging Face token with accepted access. bfloat16 |
+| phi4-mini | not run | | | | 3.8B: about 15 GB in float32, does not fit a 16 GB machine; run on the 24 GB Mac |
+| ollama-qwen0.5b | not applicable | | | | `openai_compat`, text only |
+
+Both tested models stop at the first newline token (about 2,180 vocabulary entries contain one) and
+neither needed a `models.yaml` override beyond Qwen3's `enable_thinking: false`.
