@@ -1,0 +1,35 @@
+{
+  "checks": {
+    "semantic_probe:deberta-base": {
+      "date": "2026-12-05",
+      "passed": true,
+      "source": "scripts/check_semantic_models.py (common/semantic_checks.py)",
+      "value": null
+    },
+    "semantic_probe:deberta-large": {
+      "date": "2026-12-05",
+      "passed": true,
+      "source": "scripts/check_semantic_models.py (common/semantic_checks.py)",
+      "value": null
+    },
+    "semantic_probe:embedding-all-mpnet-base-v2@0.8": {
+      "date": "2026-12-05",
+      "passed": true,
+      "source": "scripts/check_semantic_models.py (common/semantic_checks.py)",
+      "value": null
+    },
+    "semantic_probe:embedding-all-mpnet-base-v2@0.9": {
+      "date": "2026-12-05",
+      "passed": true,
+      "source": "scripts/check_semantic_models.py (common/semantic_checks.py)",
+      "value": null
+    },
+    "semantic_probe:roberta-large": {
+      "date": "2026-12-05",
+      "passed": true,
+      "source": "scripts/check_semantic_models.py (common/semantic_checks.py)",
+      "value": null
+    }
+  },
+  "model": "semantic_models"
+}

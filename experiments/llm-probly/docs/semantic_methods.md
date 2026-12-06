@@ -185,6 +185,37 @@ matrix fingerprint, so embedding matrices get their own cache file
 (`data/<model>/<dataset>_<n>.nli.embedding-all-mpnet-base-v2@0.9.npz`) and can never be read
 as NLI matrices, or the other way round.
 
+## Which semantic model?
+
+The semantic methods depend on the model that builds the matrix, so it was compared on the same
+answers (Qwen2.5 0.5B and 1.5B, TriviaQA-200; `results/semantic_models.md`, summarised in the
+"Semantic model" section of `results/report.md`):
+
+| setup | SE AUROC 0.5B / 1.5B | vs deberta-large | mean ARI of clusters 0.5B / 1.5B |
+|---|---|---|---|
+| deberta-large (default) | 0.744 / 0.776 | reference | 1 / 1 |
+| deberta-base | 0.740 / 0.781 | tie / tie | 0.79 / 0.90 |
+| roberta-large | 0.749 / 0.769 | tie / tie | 0.84 / 0.93 |
+| mpnet, threshold 0.9 | 0.745 / 0.744 | tie / tie | 0.55 / 0.72 |
+| mpnet, threshold 0.8 | 0.742 / 0.750 | tie / tie | 0.40 / 0.68 |
+
+- **For detecting errors the choice hardly matters**: every setup ties with deberta-large on SE AUROC.
+- **The three NLI models also agree on which questions are uncertain** (Spearman of SE 0.96–0.98,
+  clusters identical on 60–84 % of the questions), across two model families (DeBERTa, RoBERTa).
+- **Embeddings flag other questions**: mpnet's clusters match deberta-large on only 19–53 % of the
+  questions, and on 0.5B its EigVal ranking correlates with NLI at 0.45. The AUROC is the same, but
+  a single question's score can differ a lot between the backends.
+- Under embeddings the graph measures read the cosine, so they do not change with the threshold;
+  only the clusters (SE, discrete SE, the number of clusters) do.
+
+deberta-large stays the default: it is the reference of the earlier studies, and no setup beats it.
+To repeat the comparison or check a model:
+
+```bash
+uv run python -m scripts.compare_semantic_models    # results/semantic_models.md and .json
+uv run python -m cli check-semantic                 # checks of every compared setup, recorded for cli support
+```
+
 ## Why uncertain? Decomposed semantic entropy
 
 `decomposed_semantic_entropy` (Hou et al., 2024) asks *why* the answers disagree.
@@ -294,6 +325,9 @@ is rejected with a message naming the probe. A run that finds every matrix in it
 not load the model, so the probes do not run there; every cached matrix still goes through the
 matrix invariants below (all 6405 matrices in the repo's cache files pass them, checked once on
 2026-12-04).
+`uv run python -m cli check-semantic` loads each semantic setup of the model comparison, runs the
+checks and records the outcome in `results/validation/semantic_models.json` (`semantic_probe:<tag>`),
+which the support levels (`cli support`, level 2) read.
 
 | Probe | Pair | Expected |
 |---|---|---|

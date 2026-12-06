@@ -1,0 +1,286 @@
+{
+  "qwen0.5b": {
+    "n": 200,
+    "accuracy": 0.19,
+    "reference": "deberta-large",
+    "setups": {
+      "deberta-large": {
+        "tag": "deberta-large",
+        "source": "benchmark cache",
+        "seconds_per_question": 0.6709764540195465,
+        "auroc": {
+          "semantic_entropy": 0.7435022742040286,
+          "discrete_semantic_entropy": 0.7508122157244965,
+          "num_semantic_sets": 0.7585282651072125,
+          "eig_val_laplacian": 0.7580409356725146,
+          "deg_mat": 0.7508934372969461,
+          "eccentricity": 0.7534113060428849
+        },
+        "se_auroc_ci": [
+          0.6375883812775355,
+          0.8346329419468811
+        ],
+        "se_vs_reference": {
+          "diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0
+        },
+        "spearman_se": 0.9999999999999999,
+        "spearman_eigval": 1.0,
+        "mean_ari": 1.0,
+        "same_clusters": 1.0,
+        "mean_clusters": 5.05
+      },
+      "deberta-base": {
+        "tag": "deberta-base",
+        "source": "NLI setup study (checked against the benchmark)",
+        "seconds_per_question": 0.21963521599769592,
+        "auroc": {
+          "semantic_entropy": 0.7396036387264456,
+          "discrete_semantic_entropy": 0.7460201429499675,
+          "num_semantic_sets": 0.753654970760234,
+          "eig_val_laplacian": 0.7495938921377517,
+          "deg_mat": 0.7375730994152047,
+          "eccentricity": 0.7290448343079923
+        },
+        "se_auroc_ci": [
+          0.631925942536118,
+          0.8326610090955706
+        ],
+        "se_vs_reference": {
+          "diff": -0.003898635477582957,
+          "ci_low": -0.026958001964820514,
+          "ci_high": 0.019020308123249206
+        },
+        "spearman_se": 0.9672329404270789,
+        "spearman_eigval": 0.973566067952608,
+        "mean_ari": 0.792862795340562,
+        "same_clusters": 0.605,
+        "mean_clusters": 5.015
+      },
+      "roberta-large": {
+        "tag": "roberta-large",
+        "source": "benchmark cache",
+        "seconds_per_question": 1.2312358486652375,
+        "auroc": {
+          "semantic_entropy": 0.7487004548408058,
+          "discrete_semantic_entropy": 0.75454840805718,
+          "num_semantic_sets": 0.7661630929174789,
+          "eig_val_laplacian": 0.7564165042235217,
+          "deg_mat": 0.7461825860948668,
+          "eccentricity": 0.7442332683560753
+        },
+        "se_auroc_ci": [
+          0.6423936469619355,
+          0.8379024397912344
+        ],
+        "se_vs_reference": {
+          "diff": 0.005198180636777239,
+          "ci_low": -0.011260692640692788,
+          "ci_high": 0.02178337447182373
+        },
+        "spearman_se": 0.9741755976418652,
+        "spearman_eigval": 0.9776196709260505,
+        "mean_ari": 0.8411736706446837,
+        "same_clusters": 0.665,
+        "mean_clusters": 4.985
+      },
+      "mpnet @ 0.9": {
+        "tag": "embedding-all-mpnet-base-v2@0.9",
+        "source": "benchmark cache",
+        "seconds_per_question": 0.042110055685043335,
+        "auroc": {
+          "semantic_entropy": 0.7448018193632228,
+          "discrete_semantic_entropy": 0.7548732943469786,
+          "num_semantic_sets": 0.7633203378817413,
+          "eig_val_laplacian": 0.781595191682911,
+          "deg_mat": 0.7794834307992202,
+          "eccentricity": 0.7620207927225471
+        },
+        "se_auroc_ci": [
+          0.6440018691196236,
+          0.8334682957542706
+        ],
+        "se_vs_reference": {
+          "diff": 0.001299545159194171,
+          "ci_low": -0.0764613565031708,
+          "ci_high": 0.08176132465020182
+        },
+        "spearman_se": 0.7187269862400979,
+        "spearman_eigval": 0.44511996159428724,
+        "mean_ari": 0.553610064120348,
+        "same_clusters": 0.3,
+        "mean_clusters": 5.525
+      },
+      "mpnet @ 0.8": {
+        "tag": "embedding-all-mpnet-base-v2@0.8",
+        "source": "benchmark cache",
+        "seconds_per_question": 0.05432609915733337,
+        "auroc": {
+          "semantic_entropy": 0.7422027290448343,
+          "discrete_semantic_entropy": 0.7460201429499674,
+          "num_semantic_sets": 0.7518680961663418,
+          "eig_val_laplacian": 0.781595191682911,
+          "deg_mat": 0.7794834307992202,
+          "eccentricity": 0.7620207927225471
+        },
+        "se_auroc_ci": [
+          0.6483734253551326,
+          0.827817093086554
+        ],
+        "se_vs_reference": {
+          "diff": -0.001299545159194282,
+          "ci_low": -0.10399529400788876,
+          "ci_high": 0.09546097402597406
+        },
+        "spearman_se": 0.5147361904633714,
+        "spearman_eigval": 0.44511996159428724,
+        "mean_ari": 0.3975907984035906,
+        "same_clusters": 0.19,
+        "mean_clusters": 4.04
+      }
+    }
+  },
+  "qwen1.5b": {
+    "n": 200,
+    "accuracy": 0.375,
+    "reference": "deberta-large",
+    "setups": {
+      "deberta-large": {
+        "tag": "deberta-large",
+        "source": "benchmark cache",
+        "seconds_per_question": 0.4289894151687622,
+        "auroc": {
+          "semantic_entropy": 0.7763733333333334,
+          "discrete_semantic_entropy": 0.7786133333333335,
+          "num_semantic_sets": 0.7754133333333334,
+          "eig_val_laplacian": 0.7837866666666666,
+          "deg_mat": 0.7789866666666667,
+          "eccentricity": 0.7460266666666666
+        },
+        "se_auroc_ci": [
+          0.7130018783276968,
+          0.8272388006602914
+        ],
+        "se_vs_reference": {
+          "diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0
+        },
+        "spearman_se": 0.9999999999999999,
+        "spearman_eigval": 0.9999999999999999,
+        "mean_ari": 1.0,
+        "same_clusters": 1.0,
+        "mean_clusters": 3.085
+      },
+      "deberta-base": {
+        "tag": "deberta-base",
+        "source": "NLI setup study (checked against the benchmark)",
+        "seconds_per_question": 0.07396259903907776,
+        "auroc": {
+          "semantic_entropy": 0.7814399999999999,
+          "discrete_semantic_entropy": 0.78304,
+          "num_semantic_sets": 0.7773333333333333,
+          "eig_val_laplacian": 0.7821866666666667,
+          "deg_mat": 0.7791999999999999,
+          "eccentricity": 0.7522666666666666
+        },
+        "se_auroc_ci": [
+          0.7155722981960035,
+          0.8366219998674775
+        ],
+        "se_vs_reference": {
+          "diff": 0.005066666666666553,
+          "ci_low": -0.017898057227325487,
+          "ci_high": 0.029764089983022077
+        },
+        "spearman_se": 0.9590260897235857,
+        "spearman_eigval": 0.98437020685341,
+        "mean_ari": 0.8970916187437732,
+        "same_clusters": 0.815,
+        "mean_clusters": 3.035
+      },
+      "roberta-large": {
+        "tag": "roberta-large",
+        "source": "benchmark cache",
+        "seconds_per_question": 0.30335856474936007,
+        "auroc": {
+          "semantic_entropy": 0.7685333333333335,
+          "discrete_semantic_entropy": 0.77312,
+          "num_semantic_sets": 0.7691733333333334,
+          "eig_val_laplacian": 0.7767466666666667,
+          "deg_mat": 0.7722666666666667,
+          "eccentricity": 0.7525866666666667
+        },
+        "se_auroc_ci": [
+          0.704473979648594,
+          0.8224593550237443
+        ],
+        "se_vs_reference": {
+          "diff": -0.007839999999999847,
+          "ci_low": -0.025681013862889825,
+          "ci_high": 0.00973670595915859
+        },
+        "spearman_se": 0.9753756146409451,
+        "spearman_eigval": 0.988645317678478,
+        "mean_ari": 0.9267088848159291,
+        "same_clusters": 0.835,
+        "mean_clusters": 3.05
+      },
+      "mpnet @ 0.9": {
+        "tag": "embedding-all-mpnet-base-v2@0.9",
+        "source": "benchmark cache",
+        "seconds_per_question": 0.03155490279197693,
+        "auroc": {
+          "semantic_entropy": 0.74432,
+          "discrete_semantic_entropy": 0.7487999999999999,
+          "num_semantic_sets": 0.7476799999999999,
+          "eig_val_laplacian": 0.7587733333333334,
+          "deg_mat": 0.7597333333333333,
+          "eccentricity": 0.7418133333333333
+        },
+        "se_auroc_ci": [
+          0.6743482973096279,
+          0.8087383090789034
+        ],
+        "se_vs_reference": {
+          "diff": -0.03205333333333338,
+          "ci_low": -0.07268241839991542,
+          "ci_high": 0.007583400206351119
+        },
+        "spearman_se": 0.8335421529717711,
+        "spearman_eigval": 0.820792813412003,
+        "mean_ari": 0.7168968579423685,
+        "same_clusters": 0.53,
+        "mean_clusters": 3.605
+      },
+      "mpnet @ 0.8": {
+        "tag": "embedding-all-mpnet-base-v2@0.8",
+        "source": "benchmark cache",
+        "seconds_per_question": 0.015376474484801292,
+        "auroc": {
+          "semantic_entropy": 0.7496533333333332,
+          "discrete_semantic_entropy": 0.7521066666666667,
+          "num_semantic_sets": 0.7532799999999998,
+          "eig_val_laplacian": 0.75968,
+          "deg_mat": 0.76064,
+          "eccentricity": 0.7428266666666667
+        },
+        "se_auroc_ci": [
+          0.6810108375175496,
+          0.8114437069587634
+        ],
+        "se_vs_reference": {
+          "diff": -0.026720000000000188,
+          "ci_low": -0.07270507812500011,
+          "ci_high": 0.02003323485061673
+        },
+        "spearman_se": 0.7668254543628159,
+        "spearman_eigval": 0.8209806740329497,
+        "mean_ari": 0.6803986833082764,
+        "same_clusters": 0.505,
+        "mean_clusters": 3.05
+      }
+    }
+  }
+}
