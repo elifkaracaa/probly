@@ -173,13 +173,21 @@ overrides, which `cache_tag` keeps apart from the default cache.
 
 ## Family quirks
 
-Filled in on Day 4 from 5-question smoke runs.
+From `scripts/smoke_models.py`: 5 TriviaQA questions per model, a greedy answer and 3 samples each,
+CPU, float32 (`results/smoke/<model>.json`, table in `results/smoke/summary.md`). A model passes
+when every greedy answer has text and every raw and processed value is finite; everything else is
+reported as a quirk. Run it again for a model with
+`uv run python -m scripts.smoke_models --models <name>`; the summary is rebuilt from all JSON files,
+so runs on different machines add up.
 
-| Model | Chat template | BOS | Stop | Option tokens | Notes |
+| Model | Smoke | Prompt end (chat template) | BOS | Own sampling settings (ignored since G2) | Notes |
 |---|---|---|---|---|---|
-| qwen3-1.7b | | | | | `enable_thinking: false` |
-| llama3.2-1b / 3b | | | | | gated, access pending (4 Dec) |
-| gemma3-1b | | | | | gated, access accepted; bfloat16 |
-| phi4-mini | | | | | built into transformers; `trust_remote_code` only if loading fails |
-| olmo2-1b | | | | | fallback if a gated family has no access |
-| ollama-qwen0.5b | | | | | `openai_compat`, text only |
+| qwen3-1.7b | passed: 20/20 answers, 0 at the token limit, teacher forcing agrees (8e-6) | `<\|im_start\|>assistant\n<think>\n\n</think>\n\n` | none | temperature 0.6, top_p 0.95, top_k 20 | `enable_thinking: false` works: the template writes an empty think block and no answer contains one. Short answers (2.2 tokens). |
+| olmo2-1b | passed: 20/20 answers, 0 at the token limit | `<\|assistant\|>\n` | `<\|endoftext\|>`, written by the template (also the EOS id) | none | Very short answers (1.8 tokens), sometimes cut by the model's own EOS ("Fort", "John F."); one sample in an earlier run was empty (EOS as first token). Numbers re-tokenize differently: generated `183`+`0`, the text gives `18`+`30` with the same count, so teacher forcing of stored texts is not exact for this tokenizer (new caches take raw values from generation, so they are not affected). |
+| llama3.2-1b / 3b | not run | | | | gated, access pending |
+| gemma3-1b | not run | | | | gated; needs a Hugging Face token with accepted access. bfloat16 |
+| phi4-mini | not run | | | | 3.8B: about 15 GB in float32, does not fit a 16 GB machine; run on the 24 GB Mac |
+| ollama-qwen0.5b | not applicable | | | | `openai_compat`, text only |
+
+Both tested models stop at the first newline token (about 2,180 vocabulary entries contain one) and
+neither needed a `models.yaml` override beyond Qwen3's `enable_thinking: false`.
