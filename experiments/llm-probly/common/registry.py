@@ -343,6 +343,32 @@ _SPECS = (
         requires=_CHAT,
         cost_parts=Cost(extra_calls=1),
     ),
+    # --- the same self-evaluation through an OpenAI-compatible API (text-only caches) ---------
+    # Temporary: they read caches from scripts/generate_api.py and refuse local caches, so a run
+    # over "all" methods skips them (opt_in). They go away once verbalized_2s and p_true_empirical
+    # call backend.chat() themselves (plan: text-only path, Day 5).
+    MethodSpec(
+        "verbalized_2s_api",
+        "self_eval",
+        "text_only",
+        GREEDY + 1,
+        probability=True,
+        opt_in=True,
+        note="verbalized_2s through an OpenAI-compatible API, text-only caches only",
+        requires=_CHAT,
+        cost_parts=Cost(extra_calls=1),
+    ),
+    MethodSpec(
+        "p_true_empirical_api",
+        "self_eval",
+        "text_only",
+        GREEDY + SAMPLES,
+        probability=True,
+        opt_in=True,
+        note="p_true_empirical through an OpenAI-compatible API, text-only caches only",
+        requires=_CHAT,
+        cost_parts=Cost(extra_calls=10),
+    ),
 )
 
 REGISTRY: dict[str, MethodSpec] = {spec.name: spec for spec in _SPECS}
