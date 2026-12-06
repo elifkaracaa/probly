@@ -53,12 +53,7 @@ def test_methods_that_need_the_model_are_self_evaluation_or_opt_in():
         "p_true_empirical",
         "verbalized_2s",
     }
-    # The API plugins only read text-only caches from scripts/generate_api.py, so "all" runs skip them.
-    assert {s.name for s in REGISTRY.values() if s.opt_in} == {
-        "decomposed_semantic_entropy",
-        "verbalized_2s_api",
-        "p_true_empirical_api",
-    }
+    assert {s.name for s in REGISTRY.values() if s.opt_in} == {"decomposed_semantic_entropy"}
 
 
 def test_nli_methods_cost_one_more_than_their_llm_passes():
@@ -86,8 +81,6 @@ def test_text_only_methods_match_f2():
         "greedy_cluster_share",
         "verbalized_2s",
         "p_true_empirical",
-        "verbalized_2s_api",
-        "p_true_empirical_api",
         "dummy_random",
     }
 
@@ -179,9 +172,6 @@ OLD_COSTS = {
     "p_true_brainstorm": 12,
     "p_true_empirical": 11,
     "verbalized_2s": 2,
-    # added later with the text-only backend (same cost as their local versions)
-    "verbalized_2s_api": 2,
-    "p_true_empirical_api": 11,
 }
 
 

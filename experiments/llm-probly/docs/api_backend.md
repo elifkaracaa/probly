@@ -1,66 +1,84 @@
-# Text-only methods for API-hosted models
+# Text-only backend for API-hosted models
 
-The four text-only methods run on any model served behind an
-**OpenAI-compatible API** (Ollama, vLLM, LM Studio, llama.cpp server, OpenAI,
-OpenRouter, ...). No weights, no logits, no new dependency: the client uses
-only the Python standard library.
+`common/backends/openai_compat.py` runs a model that is served behind an **OpenAI-compatible
+chat API** (Ollama, vLLM, LM Studio, llama.cpp server, OpenAI, OpenRouter, ...). It implements
+the same `ModelBackend` protocol as the local `hf` backend (`common/backends/base.py`), so code
+that talks to a backend does not need to know where the model runs. The HTTP part is
+`common/openai_client.py` (the client of #41): standard library only, retries on rate limits,
+timeouts and 5xx, and a fallback to one request per sample when the server ignores `n`.
 
-| Method | Plugin | API calls per question |
-|---|---|---|
-| Lexical similarity | `lexical_similarity` (unchanged, reads the cache) | 0 |
-| Discrete semantic entropy | `discrete_semantic_entropy` (unchanged, reads the cache) | 0 |
-| Verbalized confidence (2S) | `verbalized_2s_api` | 1 |
-| Empirical p(True) | `p_true_empirical_api` | 10 (1 if the server honours `n`) |
+## Access level
 
-Generating the cache costs 1 greedy + 10 sample calls per question (2 if the
-server honours `n`). The prompts and parsers are the week-1 ones
-(`scripts/r3_methods.py`); `tests/test_api_backend.py` checks they stay identical.
+The server returns text only: no token log-probs, no next-token distribution, no hidden
+states. The backend therefore provides the `text_only` signals (`TEXT`, `SAMPLE_TEXT`, `CHAT`;
+`common/capabilities.py`), and the runner selects only methods whose `requires` fit them.
 
-## Run it on a laptop (Ollama, CPU)
+| Backend method | Text-only backend |
+|---|---|
+| `generate(prompt, params, n, do_sample)` | greedy = temperature 0; sampling sends `temperature`, `top_p`, `n`, `seed`; `stop = ["\n", *stop_strings]`, so answers end at the first newline as on the hf backend |
+| `chat(messages, params)` | greedy reply (follow-up turns for self-evaluation) |
+| `score_next_token`, `hidden_states` | raise `UnsupportedSignalError` |
+| `ignored_params` | `top_k`, `repetition_penalty`: not part of the chat-completions API, so not sent; the cache meta records them next to `generation_params` |
+
+A `Generation` from this backend carries the text and empty token lists. A cache written from
+it must store the log-prob fields as `null` (not `ll_mean = 0.0`, which would read as
+"certain"). On such rows `semantic_entropy` is marked failed (`MissingLikelihoodsError` in
+`methods/_se_common.py`); discrete SE, the cluster shares, the graph measures and lexical
+similarity work from the sample texts and the NLI cache.
+
+## Using it
+
+The model's entry in `configs/registry/models.yaml` names the server:
+
+```yaml
+ollama-qwen0.5b:
+  backend: openai_compat
+  model_id: qwen2.5:0.5b
+  endpoint: http://localhost:11434/v1
+```
+
+```python
+from common.backends import load_backend
+
+backend = load_backend("ollama-qwen0.5b")  # builds the client, sends no request
+answers = backend.generate("Question: ...", params, n=10, do_sample=True, seed=42)
+```
+
+`$LLM_PROBLY_API_BASE_URL` overrides `endpoint` (a server on another host); the key is read from
+`$OPENAI_API_KEY` (local servers accept any value). `backend.usage()` returns requests, tokens
+and seconds for the cost columns.
+
+Local Ollama on a laptop CPU:
 
 ```bash
 ollama pull qwen2.5:0.5b
-ollama serve          # on old GPUs: OLLAMA_VULKAN=0 GGML_VK_VISIBLE_DEVICES="" CUDA_VISIBLE_DEVICES=-1 ollama serve
-
-cd experiments/llm-probly
-# 1. generate: same questions and aliases as the local cache
-python -m scripts.generate_api --model-key ollama-qwen0.5b \
-  --api-model qwen2.5:0.5b --base-url http://localhost:11434/v1 \
-  --source data/qwen0.5b/triviaqa_200.jsonl          # add --resume after an interruption
-
-# 2. score: writes results/ollama-qwen0.5b/triviaqa_200/<method>.json
-python -m scripts.score_api_cache --cache data/ollama-qwen0.5b/triviaqa_200.jsonl \
-  --compare data/qwen0.5b/triviaqa_200.jsonl
+ollama serve   # old GPUs: OLLAMA_VULKAN=0 GGML_VK_VISIBLE_DEVICES="" CUDA_VISIBLE_DEVICES=-1 ollama serve
 ```
 
-For a hosted API set `OPENAI_API_KEY` and pass e.g.
-`--base-url https://api.openai.com/v1 --api-model gpt-4o-mini`.
+## Still to come
 
-## Cache format
+- **Generation through `scripts/generate.py`** by the `backend:` field of the model entry
+  (dispatch, plan item 2 / Day 5), writing a v3 cache with `null` log-prob fields.
+- **Self-evaluation through the backend:** `verbalized_2s` and `p_true_empirical` run on any
+  backend with the shared, torch-free rules of `common/self_eval.py`
+  (`verbalized_confidence` uses `backend.chat`, `sampled_judgments` uses `backend.generate`).
+- **Logprobs-only APIs** (access level b: `TOKEN_LOGPROBS`, `TOP_LOGPROBS`) are design only; a
+  backend for them would advertise those signals and fill the log-prob fields.
 
-Rows have the usual fields (`id`, `question`, `aliases`, `greedy_answer`,
-`samples`, `correct`, `samples_correct`, `model`) plus `"access": "text"` and
-`"api": {"model", "base_url"}`. All log-likelihood fields are `null`:
-logit methods (MSP, perplexity, likelihood, SE with likelihoods) do not apply,
-and `semantic_entropy` marks these rows as failed (`MissingLikelihoodsError` in
-`methods/_se_common.py`; discrete SE and the graph measures still work). The `*_api`
-plugins raise a clear error on caches of local models; in `common/registry.py` they are
-`text_only` and `opt_in`, so a benchmark run over `all` methods skips them.
+## Reference: #41's numbers (qwen2.5:0.5b via Ollama, TriviaQA-200)
 
-## Result: qwen2.5:0.5b via Ollama, TriviaQA-200
+From the earlier parallel API pipeline (`f2-text-only-backend`), kept here for the comparison
+with the backend run. They are not current results:
 
-| Method | AUROC (API) | AUROC (local HF Qwen2.5-0.5B-Instruct) |
+| Method | AUROC (API, #41) | AUROC (local HF Qwen2.5-0.5B-Instruct) |
 |---|---|---|
 | Lexical similarity | 0.699 | 0.757 |
 | Discrete SE | 0.603 | 0.744 |
 | Verbalized 2S | 0.438 | 0.584 |
 | Empirical p(True) | 0.565 | 0.518 |
 
-Accuracy 23.5 % (API) vs 19.0 % (local); 0 failures; 11 requests and
-~8.8 s per question for generation on a 2014 laptop CPU.
-
-The API run is **not** an equivalence test of the local run: Ollama serves a
-4-bit quantized build with its own sampling defaults (top-k 40, top-p 0.9,
-repeat penalty 1.1), which changes sample diversity and therefore the
-consistency methods. The claim is that the text-only methods work for
-API-hosted models, not that they reproduce the local numbers.
+The two self-evaluation rows used the rules from before #147 (unparsed judgments counted as
+False; only the first number of a confidence reply read), so they will change. Ollama serves a
+4-bit quantized build with its own sampling defaults, so the API run is not an equivalence test
+of the local run: the claim is that the text-only methods work for API-hosted models, not that
+they reproduce the local numbers.
