@@ -1,0 +1,31 @@
+{
+  "method": "p_true_chat_groups_zeroshot",
+  "model": "google/gemma-3-1b-it",
+  "auroc": 0.5,
+  "gap": 0.0,
+  "n_distinct": 1,
+  "confidences": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "failed": 20,
+  "mean_coverage": 2.6116250838592593e-07
+}

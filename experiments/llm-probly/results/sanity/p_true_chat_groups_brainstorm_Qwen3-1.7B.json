@@ -1,0 +1,31 @@
+{
+  "method": "p_true_chat_groups_brainstorm",
+  "model": "Qwen/Qwen3-1.7B",
+  "auroc": 0.5,
+  "gap": 0.0,
+  "n_distinct": 1,
+  "confidences": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "failed": 20,
+  "mean_coverage": 8.947200098863295e-12
+}

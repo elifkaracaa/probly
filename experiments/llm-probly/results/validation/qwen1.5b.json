@@ -5,6 +5,12 @@
       "passed": true,
       "source": "scripts/rescore_cache.py",
       "value": 8.881092071533203e-06
+    },
+    "sanity_auroc:cocoa_p_true": {
+      "date": "2026-12-07",
+      "passed": true,
+      "source": "results/sanity/p_true_zeroshot_Qwen2.5-1.5B-Instruct.json (cocoa_p_true's p(True) is the zero-shot call)",
+      "value": 0.99
     }
   },
   "model": "qwen1.5b"

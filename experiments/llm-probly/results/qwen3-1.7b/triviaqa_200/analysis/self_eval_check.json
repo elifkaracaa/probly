@@ -1,0 +1,309 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "questions": 20,
+  "methods": {
+    "verbalized_2s": {
+      "parse_rate": 1.0,
+      "passed": true,
+      "failed_ids": [],
+      "replies": [
+        "100",
+        "85",
+        "100",
+        "100",
+        "85",
+        "100",
+        "8.",
+        "85",
+        "85",
+        "85",
+        "85",
+        "85",
+        "85",
+        "100",
+        "85",
+        "85",
+        "85",
+        "75",
+        "100",
+        "85"
+      ],
+      "call_settings": {
+        "generation_params": {
+          "temperature": 0.7,
+          "top_p": 1.0,
+          "top_k": 0,
+          "repetition_penalty": 1.0,
+          "max_new_tokens": 8,
+          "num_samples": 1
+        },
+        "ignored_params": []
+      }
+    },
+    "p_true_empirical": {
+      "parse_rate": 0.43,
+      "passed": false,
+      "failed_ids": [
+        2,
+        3,
+        8,
+        10,
+        16,
+        18
+      ],
+      "replies": [
+        [
+          "The possible answer",
+          "The possible answer",
+          "Yes, Lester",
+          "The possible answer",
+          "(A) True",
+          "(A) True",
+          "(A) True",
+          "The possible answer",
+          "Yes, Lester",
+          "(A) True"
+        ],
+        [
+          "(B) False",
+          "(False)",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(False)",
+          "(False)",
+          "(False)"
+        ],
+        [
+          "The correct answer",
+          "The answer is",
+          "The possible answer",
+          "The correct answer",
+          "The correct answer",
+          "The correct answer",
+          "The correct answer",
+          "The correct answer",
+          "The correct answer",
+          "The possible answer"
+        ],
+        [
+          "The correct answer",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer"
+        ],
+        [
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The correct answer",
+          "(False)",
+          "The possible answer"
+        ],
+        [
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False"
+        ],
+        [
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "The correct answer",
+          "(B) False",
+          "(B) False"
+        ],
+        [
+          "The possible answer",
+          "The possible answer",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "The possible answer"
+        ],
+        [
+          "The possible answer",
+          "The possible answer",
+          "The correct answer",
+          "The correct answer",
+          "The possible answer",
+          "The correct answer",
+          "The correct answer",
+          "The possible answer",
+          "The possible answer",
+          "The correct answer"
+        ],
+        [
+          "(B) False",
+          "**(B)",
+          "(B) False",
+          "**(B)",
+          "(B) False",
+          "(A) True",
+          "(B) False",
+          "The first commercial",
+          "(B) False",
+          "(B) False"
+        ],
+        [
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "The correct answer",
+          "The correct answer",
+          "The correct answer",
+          "The possible answer",
+          "The possible answer",
+          "The word \"",
+          "The correct answer"
+        ],
+        [
+          "The possible answer",
+          "The correct answer",
+          "(The possible answer",
+          "(A) True",
+          "The possible answer",
+          "(A) True",
+          "(A) True",
+          "The possible answer",
+          "(A) True",
+          "The possible answer"
+        ],
+        [
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "(A) True",
+          "The possible answer",
+          "**(B)"
+        ],
+        [
+          "The correct answer",
+          "(True)",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "Yes, the",
+          "Yes, the",
+          "The correct answer",
+          "The possible answer",
+          "The possible answer"
+        ],
+        [
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "(A) True",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer"
+        ],
+        [
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(False)",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "The possible answer"
+        ],
+        [
+          "The River D",
+          "The River D",
+          "The River D",
+          "The River D",
+          "The River D",
+          "The River D",
+          "The River D",
+          "The River D",
+          "The River D",
+          "The River D"
+        ],
+        [
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "The possible answer",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False",
+          "(B) False"
+        ],
+        [
+          "The statement \"",
+          "The statement says",
+          "The statement \"",
+          "The possible answer",
+          "The possible answer",
+          "The statement \"",
+          "The statement \"",
+          "The statement \"",
+          "The statement \"",
+          "The statement \""
+        ],
+        [
+          "(A) True",
+          "(A) True",
+          "(A) True",
+          "(A) True",
+          "(A) True",
+          "(A) True",
+          "(A) True",
+          "(A) True",
+          "(A) True",
+          "(B) False"
+        ]
+      ],
+      "call_settings": {
+        "generation_params": {
+          "temperature": 1.0,
+          "top_p": 1.0,
+          "top_k": 0,
+          "repetition_penalty": 1.0,
+          "max_new_tokens": 3,
+          "num_samples": 10
+        },
+        "ignored_params": []
+      }
+    }
+  }
+}

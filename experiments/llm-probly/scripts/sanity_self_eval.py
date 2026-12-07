@@ -12,8 +12,15 @@ through the backend (the benchmark prompt, the model's models.yaml settings, see
 samples, so its p(True) call is the zero-shot one. Its sanity check is recorded from the
 zero-shot result (``sanity_auroc:cocoa_p_true`` in ``results/validation/<model>.json``).
 
+``--mode chat_groups`` runs the two log-prob p(True) methods with the prompt inside the model's chat
+template instead of the plain text (``plain_ab``, the plugins' mode), and saves them as
+``p_true_chat_groups_<zeroshot|brainstorm>_<model>.json``, to choose the p(True) mode of a family by
+coverage and sanity. Note: ``HFSelfEvaluator`` applies the chat template without the model's
+``chat_template_kwargs`` (Qwen3 then gets its thinking template).
+
 Example:
     uv run python -m scripts.sanity_self_eval --model gemma3-1b
+    uv run python -m scripts.sanity_self_eval --model gemma3-1b --mode chat_groups
 """
 
 from __future__ import annotations
@@ -32,6 +39,8 @@ if TYPE_CHECKING:
     from common.backends import ModelBackend
 
 METHODS = ("p_true_zeroshot", "p_true_brainstorm", "p_true_empirical", "verbalized_2s")
+LOGPROB_P_TRUE = ("p_true_zeroshot", "p_true_brainstorm")
+MODES = ("plain_ab", "chat_groups")
 N_SAMPLES = 10
 SEED = 42
 
@@ -91,6 +100,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", required=True, help="short name from configs/registry/models.yaml")
     parser.add_argument("--methods", default=",".join(METHODS), help="comma-separated, default: all four")
+    parser.add_argument("--mode", choices=MODES, default="plain_ab", help="prompt mode of the log-prob p(True)")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--precision", default="float32")
     args = parser.parse_args()
@@ -107,14 +117,23 @@ def main() -> None:
     samples = sanity_samples(backend, args.model)
     rows = sanity_rows(model_id, samples)
 
-    for method in args.methods.split(","):
-        record = importlib.import_module(f"methods.{method}").score(rows, model, tok)
+    methods = args.methods.split(",")
+    if args.mode != "plain_ab":  # only the log-prob p(True) methods have a prompt mode
+        methods = [m for m in methods if m in LOGPROB_P_TRUE]
+    for method in methods:
+        module = importlib.import_module(f"methods.{method}")
+        if method in LOGPROB_P_TRUE:
+            module.MODE = args.mode  # ty: ignore[missing-attribute]
+        record = module.score(rows, model, tok)
         result = sanity_from_record(record, rows)
-        path = save_sanity(result, method, model_id, RESULTS_ROOT / "sanity")
+        name = method if args.mode == "plain_ab" else f"p_true_{args.mode}_{method.removeprefix('p_true_')}"
+        path = save_sanity(result, name, model_id, RESULTS_ROOT / "sanity")
         verdict = "pass" if result["auroc"] > MIN_SANITY_AUROC else "fail"
-        print(f"{method:18s} AUROC {result['auroc']:.3f} gap {result['gap']:+.3f} failed {result['failed']} {verdict}")
+        coverage = f" coverage {result['mean_coverage']:.3f}" if "mean_coverage" in result else ""
+        scores = f"AUROC {result['auroc']:.3f} gap {result['gap']:+.3f}{coverage}"
+        print(f"{name:28s} {scores} failed {result['failed']} {verdict}")
         print(f"   -> {path}")
-        if method == "p_true_zeroshot":
+        if method == "p_true_zeroshot" and args.mode == "plain_ab":
             record_check(
                 args.model,
                 "sanity_auroc:cocoa_p_true",

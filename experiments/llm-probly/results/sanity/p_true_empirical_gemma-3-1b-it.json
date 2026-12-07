@@ -1,0 +1,31 @@
+{
+  "method": "p_true_empirical",
+  "model": "google/gemma-3-1b-it",
+  "auroc": 0.75,
+  "gap": 0.5,
+  "n_distinct": 2,
+  "confidences": [
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0
+  ],
+  "failed": 0,
+  "mean_parsed_fraction": 0.93
+}
