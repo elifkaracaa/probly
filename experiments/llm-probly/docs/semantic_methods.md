@@ -194,16 +194,16 @@ as NLI matrices, or the other way round.
 ## Which semantic model?
 
 The semantic methods depend on the model that builds the matrix, so it was compared on the same
-answers (Qwen2.5 0.5B and 1.5B, TriviaQA-200; `results/semantic_models.md`, summarised in the
-"Semantic model" section of `results/report.md`):
+answers (Qwen2.5 0.5B and 1.5B, TriviaQA-200, SE with the raw sample likelihoods of the rescored
+caches; `results/semantic_models.md`, summarised in the "Semantic model" section of `results/report.md`):
 
 | setup | SE AUROC 0.5B / 1.5B | vs deberta-large | mean ARI of clusters 0.5B / 1.5B |
 |---|---|---|---|
-| deberta-large (default) | 0.744 / 0.776 | reference | 1 / 1 |
-| deberta-base | 0.740 / 0.781 | tie / tie | 0.79 / 0.90 |
-| roberta-large | 0.749 / 0.769 | tie / tie | 0.84 / 0.93 |
-| mpnet, threshold 0.9 | 0.745 / 0.744 | tie / tie | 0.55 / 0.72 |
-| mpnet, threshold 0.8 | 0.742 / 0.750 | tie / tie | 0.40 / 0.68 |
+| deberta-large (default) | 0.741 / 0.780 | reference | 1 / 1 |
+| deberta-base | 0.737 / 0.785 | tie / tie | 0.79 / 0.90 |
+| roberta-large | 0.745 / 0.772 | tie / tie | 0.84 / 0.93 |
+| mpnet, threshold 0.9 | 0.743 / 0.748 | tie / tie | 0.55 / 0.72 |
+| mpnet, threshold 0.8 | 0.736 / 0.750 | tie / tie | 0.40 / 0.68 |
 
 - **For detecting errors the choice hardly matters**: every setup ties with deberta-large on SE AUROC.
 - **The three NLI models also agree on which questions are uncertain** (Spearman of SE 0.96–0.98,
