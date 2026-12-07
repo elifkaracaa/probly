@@ -1,0 +1,257 @@
+{
+  "cache": "triviaqa_200.jsonl",
+  "model": "qwen7b",
+  "generation_mismatch": {},
+  "rows": 200,
+  "greedy_token_count_mismatch": 1,
+  "sample_token_count_mismatch": 14,
+  "sample_token_count_unknown": 1174,
+  "greedy_ll_mean": {
+    "n": 200,
+    "mean_raw": -0.284702,
+    "mean_processed": -0.197566,
+    "mean_raw_minus_processed": -0.087137,
+    "mean_abs_diff": 0.091457,
+    "max_abs_diff": 5.672877,
+    "spearman": 0.996482
+  },
+  "greedy_ll_sum": {
+    "n": 200,
+    "mean_raw": -1.264086,
+    "mean_processed": -0.880002,
+    "mean_raw_minus_processed": -0.384084,
+    "mean_abs_diff": 0.408877,
+    "max_abs_diff": 32.698387,
+    "spearman": 0.996997
+  },
+  "greedy_mean_token_entropy": {
+    "n": 199,
+    "mean_raw": 0.563139,
+    "mean_processed": 0.586238,
+    "mean_raw_minus_processed": -0.023098,
+    "mean_abs_diff": 0.026314,
+    "max_abs_diff": 2.640243,
+    "spearman": 0.998343
+  },
+  "samples_ll_mean": {
+    "n": 2000,
+    "mean_raw": -0.319483,
+    "mean_processed": -0.124985,
+    "mean_raw_minus_processed": -0.194499,
+    "mean_abs_diff": 0.199298,
+    "max_abs_diff": 9.126133,
+    "spearman": 0.824271
+  },
+  "token_count_mismatch_examples": [
+    {
+      "id": 1,
+      "answer": "greedy",
+      "text": "Gerald R. Ford",
+      "scored_in_generation": 4,
+      "teacher_forced": 5,
+      "tokens": [
+        "G",
+        "erald",
+        "\u0120R",
+        ".",
+        "\u0120Ford"
+      ]
+    },
+    {
+      "id": 1,
+      "answer": "sample 0",
+      "text": "Gerald R. Ford",
+      "scored_in_generation": 4,
+      "teacher_forced": 5,
+      "tokens": [
+        "G",
+        "erald",
+        "\u0120R",
+        ".",
+        "\u0120Ford"
+      ]
+    },
+    {
+      "id": 1,
+      "answer": "sample 1",
+      "text": "Gerald Ford",
+      "scored_in_generation": 2,
+      "teacher_forced": 3,
+      "tokens": [
+        "G",
+        "erald",
+        "\u0120Ford"
+      ]
+    },
+    {
+      "id": 1,
+      "answer": "sample 2",
+      "text": "Gerald R. Ford",
+      "scored_in_generation": 4,
+      "teacher_forced": 5,
+      "tokens": [
+        "G",
+        "erald",
+        "\u0120R",
+        ".",
+        "\u0120Ford"
+      ]
+    },
+    {
+      "id": 1,
+      "answer": "sample 3",
+      "text": "Gerald Ford",
+      "scored_in_generation": 2,
+      "teacher_forced": 3,
+      "tokens": [
+        "G",
+        "erald",
+        "\u0120Ford"
+      ]
+    },
+    {
+      "id": 1,
+      "answer": "sample 4",
+      "text": "Gerald R. Ford",
+      "scored_in_generation": 4,
+      "teacher_forced": 5,
+      "tokens": [
+        "G",
+        "erald",
+        "\u0120R",
+        ".",
+        "\u0120Ford"
+      ]
+    },
+    {
+      "id": 1,
+      "answer": "sample 5",
+      "text": "Gerald R. Ford",
+      "scored_in_generation": 4,
+      "teacher_forced": 5,
+      "tokens": [
+        "G",
+        "erald",
+        "\u0120R",
+        ".",
+        "\u0120Ford"
+      ]
+    },
+    {
+      "id": 1,
+      "answer": "sample 6",
+      "text": "Gerald R. Ford",
+      "scored_in_generation": 4,
+      "teacher_forced": 5,
+      "tokens": [
+        "G",
+        "erald",
+        "\u0120R",
+        ".",
+        "\u0120Ford"
+      ]
+    },
+    {
+      "id": 1,
+      "answer": "sample 7",
+      "text": "Gerald R. Ford",
+      "scored_in_generation": 4,
+      "teacher_forced": 5,
+      "tokens": [
+        "G",
+        "erald",
+        "\u0120R",
+        ".",
+        "\u0120Ford"
+      ]
+    },
+    {
+      "id": 1,
+      "answer": "sample 8",
+      "text": "Gerald R. Ford",
+      "scored_in_generation": 4,
+      "teacher_forced": 5,
+      "tokens": [
+        "G",
+        "erald",
+        "\u0120R",
+        ".",
+        "\u0120Ford"
+      ]
+    },
+    {
+      "id": 65,
+      "answer": "sample 0",
+      "text": "Rihanna",
+      "scored_in_generation": 1,
+      "teacher_forced": 2,
+      "tokens": [
+        "R",
+        "ihanna"
+      ]
+    },
+    {
+      "id": 65,
+      "answer": "sample 1",
+      "text": "Rihanna",
+      "scored_in_generation": 1,
+      "teacher_forced": 2,
+      "tokens": [
+        "R",
+        "ihanna"
+      ]
+    },
+    {
+      "id": 65,
+      "answer": "sample 8",
+      "text": "Rihanna",
+      "scored_in_generation": 1,
+      "teacher_forced": 2,
+      "tokens": [
+        "R",
+        "ihanna"
+      ]
+    },
+    {
+      "id": 178,
+      "answer": "sample 0",
+      "text": "Carciofi bucati",
+      "scored_in_generation": 6,
+      "teacher_forced": 7,
+      "tokens": [
+        "C",
+        "arc",
+        "io",
+        "fi",
+        "\u0120bu",
+        "cat",
+        "i"
+      ]
+    },
+    {
+      "id": 178,
+      "answer": "sample 8",
+      "text": "Carciofi bucati",
+      "scored_in_generation": 6,
+      "teacher_forced": 7,
+      "tokens": [
+        "C",
+        "arc",
+        "io",
+        "fi",
+        "\u0120bu",
+        "cat",
+        "i"
+      ]
+    }
+  ],
+  "logprob_agreement": {
+    "questions": 5,
+    "compared": 4,
+    "token_count_mismatch": 1,
+    "same_greedy_text_as_cache": 5,
+    "max_abs_diff": 0.0022698193788528442,
+    "tolerance": 0.0001,
+    "passed": false
+  }
+}

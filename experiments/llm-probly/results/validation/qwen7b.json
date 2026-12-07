@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "logprob_agreement": {
+      "date": "2026-12-07",
+      "passed": false,
+      "source": "scripts/rescore_cache.py",
+      "value": 0.0022698193788528442
+    }
+  },
+  "model": "qwen7b"
+}
