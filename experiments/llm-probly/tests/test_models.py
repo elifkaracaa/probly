@@ -10,6 +10,7 @@ from common import models
 from common.backends import generation_params
 from common.capabilities import Signal, signals_for
 from common.config import expand, read_config
+from common.data import GEN_PREFIX
 import pytest
 
 CONFIGS = Path(__file__).resolve().parent.parent / "configs"
@@ -25,8 +26,16 @@ OLD_MODELS = {
 }
 
 
-def test_benchmarked_models_are_the_old_list():
-    assert models.hf_ids() == OLD_MODELS
+BENCHMARKED = OLD_MODELS | {
+    "qwen3-1.7b": "Qwen/Qwen3-1.7B",
+    "llama3.2-1b": "meta-llama/Llama-3.2-1B-Instruct",
+    "gemma3-1b": "google/gemma-3-1b-it",
+    "phi4-mini": "microsoft/Phi-4-mini-instruct",
+}
+
+
+def test_benchmarked_models_are_the_old_list_and_the_new_families():
+    assert models.hf_ids() == BENCHMARKED
 
 
 def test_generate_accepts_every_hf_model_of_the_registry():
@@ -65,8 +74,8 @@ def test_entries_override_defaults():
 
 def test_candidates_are_not_benchmarked():
     candidates = models.model_names("candidate")
-    assert "qwen3-1.7b" in candidates
-    assert not set(candidates) & set(OLD_MODELS)
+    assert "olmo2-1b" in candidates
+    assert not set(candidates) & set(BENCHMARKED)
 
 
 def test_unknown_model_names_the_file():
@@ -142,8 +151,8 @@ def test_default_generation_reproduces_the_stored_caches(meta):
     settings = data.get("settings", {})
     native = data.get("environment", {}).get("model_generation_config")
     name = meta.parent.name
-    if native is None or name not in models.load_models():
-        pytest.skip("no recorded sampling settings or not a registry model")
+    if native is None or name not in models.load_models() or f"_{GEN_PREFIX}" in meta.name:
+        pytest.skip("no recorded sampling settings, not a registry model, or a tagged cache")
     used = settings.get("generation_params") or {
         key: HF_DEFAULTS[key] if native.get(key) is None else native[key] for key in HF_DEFAULTS
     } | {"temperature": settings["temperature"]}
