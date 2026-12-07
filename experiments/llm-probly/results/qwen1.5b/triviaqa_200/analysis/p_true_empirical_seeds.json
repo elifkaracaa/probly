@@ -1,0 +1,42 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "n": 200,
+  "runs": [
+    {
+      "seed_base": 42,
+      "auroc": 0.7685333333333333,
+      "failed": 0,
+      "parse_rate": 1.0
+    },
+    {
+      "seed_base": 1042,
+      "auroc": 0.7658133333333333,
+      "failed": 0,
+      "parse_rate": 1.0
+    },
+    {
+      "seed_base": 2042,
+      "auroc": 0.7563200000000001,
+      "failed": 0,
+      "parse_rate": 1.0
+    },
+    {
+      "seed_base": 3042,
+      "auroc": 0.7634666666666666,
+      "failed": 0,
+      "parse_rate": 1.0
+    },
+    {
+      "seed_base": 4042,
+      "auroc": 0.76288,
+      "failed": 0,
+      "parse_rate": 1.0
+    }
+  ],
+  "auroc": {
+    "mean": 0.7634026666666667,
+    "sd": 0.0045435805753220645,
+    "min": 0.7563200000000001,
+    "max": 0.7685333333333333
+  }
+}

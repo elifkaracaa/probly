@@ -394,7 +394,8 @@ So `plain_ab` stays for every family.
   in week 3 so the selector does not get the same method twice.
 - **p_true_empirical depends on the seed** with 10 samples per question when the model's judgments are
   mixed: on Qwen2.5-0.5B the AUROC over 5 seed bases is 0.604 ± 0.035 (0.563-0.643; the main table's
-  seed 42 gives 0.643), `results/qwen0.5b/triviaqa_200/analysis/p_true_empirical_seeds.json`
+  seed 42 gives 0.643), on Qwen2.5-1.5B, whose judgments are consistent, 0.763 ± 0.005 (0.756-0.769);
+  `results/qwen{0.5b,1.5b}/triviaqa_200/analysis/p_true_empirical_seeds.json`
   (`scripts/empirical_seed_spread.py`). Report it as mean ± sd, not one run.
 - **p_true_empirical allows 3 new tokens**, so families that restate the prompt before the option
   (Qwen3, Llama) fail the parse check. A longer reply with a parser that looks for the option inside it
