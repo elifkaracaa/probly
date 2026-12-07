@@ -111,6 +111,42 @@ def test_semantic_entropy_fails_on_unusable_likelihoods(two_cluster_row, likelih
     assert dse["failed"] == [False]
 
 
+def se_of(likelihoods: list[float]) -> float:
+    """SE of the two-cluster row (samples 1 and 2 agree, 3 differs) for the given likelihoods."""
+    weights = [math.exp(v) for v in likelihoods]
+    total = sum(weights)
+    shares = [(weights[0] + weights[1]) / total, weights[2] / total]
+    return -sum(p * math.log(p) for p in shares)
+
+
+def test_semantic_entropy_reads_the_raw_likelihoods_when_every_row_has_them(two_cluster_row):
+    """Raw and processed likelihoods weight the clusters differently; SE takes the raw ones and records it."""
+    processed, raw = [-0.1, -0.2, -3.0], [-2.0, -2.5, -0.1]
+    row = {**two_cluster_row, "samples_ll_mean": processed, "samples_ll_mean_raw": raw}
+    record = _se_common.score_rows([row], "semantic_entropy", which=0)
+    assert record["logprob_source"] == "raw"
+    assert record["uncertainty"][0] == pytest.approx(se_of(raw))
+    assert record["uncertainty"][0] != pytest.approx(se_of(processed))
+
+
+def test_semantic_entropy_never_mixes_raw_and_processed_likelihoods(two_cluster_row):
+    """One row without raw likelihoods (an old v2 row) makes the whole file read the processed ones."""
+    processed, raw = [-0.1, -0.2, -3.0], [-2.0, -2.5, -0.1]
+    rescored = {**two_cluster_row, "samples_ll_mean": processed, "samples_ll_mean_raw": raw}
+    old = {**two_cluster_row, "id": 1, "samples_ll_mean": processed}  # same matrix key: same texts
+    record = _se_common.score_rows([rescored, old], "semantic_entropy", which=0)
+    assert record["logprob_source"] == "processed"
+    assert record["uncertainty"] == pytest.approx([se_of(processed)] * 2)
+
+
+def test_only_semantic_entropy_records_a_logprob_source(two_cluster_row):
+    """Discrete SE reads no likelihoods; a text-only file is processed (and SE fails, see above)."""
+    assert "logprob_source" not in _se_common.score_rows([two_cluster_row], "discrete_semantic_entropy", which=1)
+    se = _se_common.score_rows([two_cluster_row], "semantic_entropy", which=0)
+    assert se["logprob_source"] == "processed"
+    assert se["failed"] == [True]
+
+
 def nli_fake_matrix(texts: list[str]) -> torch.Tensor:
     """NLI matrix of a fake model: identical 1, paraphrase 0.8, unrelated 0.05 entailment."""
     entail = {("Paris", "Paris"): 1.0, ("Paris", "It is Paris."): 0.8, ("It is Paris.", "Paris"): 0.8}

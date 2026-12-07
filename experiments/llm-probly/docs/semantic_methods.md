@@ -129,6 +129,12 @@ discrete SE, `eig_val_laplacian` and `deg_mat` are statistically tied (AUROC 0.7
 number, so many questions tie. Without log-likelihoods (an API without `logprobs`), use
 `discrete_semantic_entropy` or `eig_val_laplacian`. Full numbers: `results/*/triviaqa_200/summary.md`.
 
+In the benchmark, SE reads the raw sample likelihoods (`samples_ll_mean_raw`: the model's own
+distribution, before temperature, top-k/top-p and the repetition penalty) when every row of the cache
+has them (cache v3 and rescored caches), and the processed ones (`samples_ll_mean`) otherwise,
+never a mix within one file. The same rule as the token baselines (`msp`, `likelihood_mean`,
+`mean_token_entropy`); the SE record stores which in `logprob_source`.
+
 ## Many questions
 
 `semantic_scores_many` scores a list of questions; the NLI pairs of 16 questions
