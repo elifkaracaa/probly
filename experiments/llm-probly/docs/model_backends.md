@@ -120,7 +120,9 @@ v3 keeps every v2 field, so all methods keep reading old caches. New:
   `greedy_ll_mean_raw`, `samples_ll_sum_raw`, `samples_ll_mean_raw` (`scripts.generate.cache_fields`). The v2 fields keep the processed
   values, so old and new caches mean the same thing for the same field name.
 - `.meta.json` settings: `cache_version: 3`, `backend`, `logprob_source` (`raw_and_processed`, or
-  `none` for a text-only backend), and `generation_params` with every value used. The model's own sampling defaults stay in
+  `none` for a text-only backend), and `generation_params` with every value used. `precision` is the
+  local model's dtype, and null for a server model (`openai_compat`); `run_benchmark` then skips its
+  precision check. The model's own sampling defaults stay in
   `environment.model_generation_config` for reference.
 
 A backend without `TOKEN_LOGPROBS` in its signals (`openai_compat`) writes the same row keys with

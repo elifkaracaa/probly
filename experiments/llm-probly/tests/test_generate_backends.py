@@ -61,6 +61,7 @@ def test_a_text_only_backend_writes_a_v3_cache_with_null_logprobs(monkeypatch, t
     assert run["cache_version"] == generate.CACHE_VERSION
     assert run["backend"] == "openai_compat"
     assert run["logprob_source"] == "none"
+    assert run["precision"] is None  # a server model has no local dtype
     assert run["ignored_generation_params"] == ["repetition_penalty", "top_k"]
     assert meta["finished"] is not None
 
