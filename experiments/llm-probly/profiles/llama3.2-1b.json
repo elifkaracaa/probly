@@ -1,0 +1,698 @@
+{
+  "model": "llama3.2-1b",
+  "model_id": "meta-llama/Llama-3.2-1B-Instruct",
+  "dataset": "triviaqa",
+  "n_questions": 200,
+  "split_seed": 0,
+  "calibration_size": 100,
+  "method": {
+    "name": "mean_token_entropy",
+    "family": "baseline",
+    "access": "white_box",
+    "cost": 1.0,
+    "parameters": {},
+    "probability": false,
+    "support_level": 1,
+    "support_ceiling": 3
+  },
+  "reason": "mean_token_entropy has the highest AUROC (0.823); the tied methods are not cheaper.",
+  "calibration_metrics": {
+    "auroc": 0.8226,
+    "auroc_low": 0.7314,
+    "auroc_high": 0.9055,
+    "prr": 0.6512,
+    "prr_low": 0.4478,
+    "prr_high": 0.8195
+  },
+  "held_out_metrics": {
+    "auroc": 0.7996,
+    "auroc_low": 0.7017,
+    "auroc_high": 0.8842,
+    "prr": 0.6453,
+    "prr_low": 0.4578,
+    "prr_high": 0.7932
+  },
+  "calibration": {
+    "type": "isotonic",
+    "parameters": {
+      "x": [
+        0.10773010503035038,
+        0.2560249730789413,
+        0.3372505617638429,
+        0.6105600893497467,
+        0.6489823162555695,
+        0.9532058537006378,
+        0.9814705848693848,
+        0.9825300667434931,
+        0.9869990665465593,
+        1.2862506384650867,
+        1.2950217016041279,
+        1.6650635749101639,
+        1.6776884635910392,
+        2.909137395077518,
+        3.1550440192222595,
+        4.925315856933594
+      ],
+      "y": [
+        1.0,
+        1.0,
+        0.8333333333333334,
+        0.8333333333333334,
+        0.5714285714285714,
+        0.5714285714285714,
+        0.5,
+        0.5,
+        0.4666666666666667,
+        0.4666666666666667,
+        0.13636363636363635,
+        0.13636363636363635,
+        0.07692307692307693,
+        0.07692307692307693,
+        0.0,
+        0.0
+      ]
+    },
+    "ece_before": null,
+    "ece_after": 0.0937
+  },
+  "candidates": {
+    "mean_token_entropy": {
+      "auroc": 0.8226,
+      "auroc_low": 0.7314,
+      "auroc_high": 0.9055,
+      "prr": 0.6512,
+      "prr_low": 0.4478,
+      "prr_high": 0.8195
+    },
+    "likelihood_mean": {
+      "auroc": 0.8133,
+      "auroc_low": 0.7127,
+      "auroc_high": 0.8988,
+      "prr": 0.6598,
+      "prr_low": 0.4604,
+      "prr_high": 0.8127
+    },
+    "discrete_semantic_entropy": {
+      "auroc": 0.8095,
+      "auroc_low": 0.7128,
+      "auroc_high": 0.8918,
+      "prr": 0.6285,
+      "prr_low": 0.4441,
+      "prr_high": 0.7994
+    },
+    "lexical_similarity": {
+      "auroc": 0.8066,
+      "auroc_low": 0.7104,
+      "auroc_high": 0.8931,
+      "prr": 0.6483,
+      "prr_low": 0.4493,
+      "prr_high": 0.8126
+    },
+    "largest_cluster_share": {
+      "auroc": 0.8041,
+      "auroc_low": 0.7081,
+      "auroc_high": 0.885,
+      "prr": 0.6235,
+      "prr_low": 0.4406,
+      "prr_high": 0.7938
+    },
+    "num_semantic_sets": {
+      "auroc": 0.8033,
+      "auroc_low": 0.7028,
+      "auroc_high": 0.8872,
+      "prr": 0.619,
+      "prr_low": 0.4291,
+      "prr_high": 0.7932
+    },
+    "semantic_entropy": {
+      "auroc": 0.8008,
+      "auroc_low": 0.7031,
+      "auroc_high": 0.8853,
+      "prr": 0.6239,
+      "prr_low": 0.4425,
+      "prr_high": 0.8038
+    },
+    "eccentricity": {
+      "auroc": 0.7979,
+      "auroc_low": 0.6995,
+      "auroc_high": 0.8816,
+      "prr": 0.6315,
+      "prr_low": 0.425,
+      "prr_high": 0.7859
+    },
+    "eig_val_laplacian": {
+      "auroc": 0.7941,
+      "auroc_low": 0.6914,
+      "auroc_high": 0.8812,
+      "prr": 0.6292,
+      "prr_low": 0.4246,
+      "prr_high": 0.7883
+    },
+    "deg_mat": {
+      "auroc": 0.7914,
+      "auroc_low": 0.6912,
+      "auroc_high": 0.8794,
+      "prr": 0.6293,
+      "prr_low": 0.4307,
+      "prr_high": 0.7856
+    },
+    "greedy_cluster_share": {
+      "auroc": 0.7892,
+      "auroc_low": 0.6902,
+      "auroc_high": 0.8725,
+      "prr": 0.6072,
+      "prr_low": 0.4205,
+      "prr_high": 0.7765
+    },
+    "cocoa_p_true": {
+      "auroc": 0.7745,
+      "auroc_low": 0.6593,
+      "auroc_high": 0.8766,
+      "prr": 0.6321,
+      "prr_low": 0.4208,
+      "prr_high": 0.7914
+    },
+    "cocoa_msp": {
+      "auroc": 0.7634,
+      "auroc_low": 0.6448,
+      "auroc_high": 0.8672,
+      "prr": 0.6177,
+      "prr_low": 0.3978,
+      "prr_high": 0.779
+    },
+    "msp": {
+      "auroc": 0.7415,
+      "auroc_low": 0.6138,
+      "auroc_high": 0.8447,
+      "prr": 0.5918,
+      "prr_low": 0.3662,
+      "prr_high": 0.7502
+    },
+    "p_true_brainstorm": {
+      "auroc": 0.5856,
+      "auroc_low": 0.4687,
+      "auroc_high": 0.7083,
+      "prr": 0.1707,
+      "prr_low": -0.0742,
+      "prr_high": 0.4375
+    },
+    "p_true_zeroshot": {
+      "auroc": 0.5423,
+      "auroc_low": 0.4233,
+      "auroc_high": 0.6729,
+      "prr": 0.1559,
+      "prr_low": -0.1332,
+      "prr_high": 0.4137
+    }
+  },
+  "tiers": {
+    "text_only": {
+      "1": null,
+      "2": null,
+      "11": {
+        "method": "lexical_similarity",
+        "cost": 11.0,
+        "auroc": 0.8066,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 4.034418278584023,
+            "b": 2.494832231205807
+          },
+          "ece_before": null,
+          "ece_after": 0.0939
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "12": {
+        "method": "lexical_similarity",
+        "cost": 11.0,
+        "auroc": 0.8066,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 4.034418278584023,
+            "b": 2.494832231205807
+          },
+          "ece_before": null,
+          "ece_after": 0.0939
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "13": {
+        "method": "lexical_similarity",
+        "cost": 11.0,
+        "auroc": 0.8066,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 4.034418278584023,
+            "b": 2.494832231205807
+          },
+          "ece_before": null,
+          "ece_after": 0.0939
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "inf": {
+        "method": "lexical_similarity",
+        "cost": 11.0,
+        "auroc": 0.8066,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 4.034418278584023,
+            "b": 2.494832231205807
+          },
+          "ece_before": null,
+          "ece_after": 0.0939
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      }
+    },
+    "logprobs": {
+      "1": {
+        "method": "likelihood_mean",
+        "cost": 1.0,
+        "auroc": 0.8133,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 4.044778541326999,
+            "b": -1.2359364247895348
+          },
+          "ece_before": null,
+          "ece_after": 0.069
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "2": {
+        "method": "likelihood_mean",
+        "cost": 1.0,
+        "auroc": 0.8133,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 4.044778541326999,
+            "b": -1.2359364247895348
+          },
+          "ece_before": null,
+          "ece_after": 0.069
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "11": {
+        "method": "likelihood_mean",
+        "cost": 1.0,
+        "auroc": 0.8133,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 4.044778541326999,
+            "b": -1.2359364247895348
+          },
+          "ece_before": null,
+          "ece_after": 0.069
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "12": {
+        "method": "likelihood_mean",
+        "cost": 1.0,
+        "auroc": 0.8133,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 4.044778541326999,
+            "b": -1.2359364247895348
+          },
+          "ece_before": null,
+          "ece_after": 0.069
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "13": {
+        "method": "likelihood_mean",
+        "cost": 1.0,
+        "auroc": 0.8133,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 4.044778541326999,
+            "b": -1.2359364247895348
+          },
+          "ece_before": null,
+          "ece_after": 0.069
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "inf": {
+        "method": "likelihood_mean",
+        "cost": 1.0,
+        "auroc": 0.8133,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 4.044778541326999,
+            "b": -1.2359364247895348
+          },
+          "ece_before": null,
+          "ece_after": 0.069
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      }
+    },
+    "white_box": {
+      "1": {
+        "method": "mean_token_entropy",
+        "cost": 1.0,
+        "auroc": 0.8226,
+        "probability": false,
+        "calibration": {
+          "type": "isotonic",
+          "parameters": {
+            "x": [
+              0.10773010503035038,
+              0.2560249730789413,
+              0.3372505617638429,
+              0.6105600893497467,
+              0.6489823162555695,
+              0.9532058537006378,
+              0.9814705848693848,
+              0.9825300667434931,
+              0.9869990665465593,
+              1.2862506384650867,
+              1.2950217016041279,
+              1.6650635749101639,
+              1.6776884635910392,
+              2.909137395077518,
+              3.1550440192222595,
+              4.925315856933594
+            ],
+            "y": [
+              1.0,
+              1.0,
+              0.8333333333333334,
+              0.8333333333333334,
+              0.5714285714285714,
+              0.5714285714285714,
+              0.5,
+              0.5,
+              0.4666666666666667,
+              0.4666666666666667,
+              0.13636363636363635,
+              0.13636363636363635,
+              0.07692307692307693,
+              0.07692307692307693,
+              0.0,
+              0.0
+            ]
+          },
+          "ece_before": null,
+          "ece_after": 0.0937
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "2": {
+        "method": "mean_token_entropy",
+        "cost": 1.0,
+        "auroc": 0.8226,
+        "probability": false,
+        "calibration": {
+          "type": "isotonic",
+          "parameters": {
+            "x": [
+              0.10773010503035038,
+              0.2560249730789413,
+              0.3372505617638429,
+              0.6105600893497467,
+              0.6489823162555695,
+              0.9532058537006378,
+              0.9814705848693848,
+              0.9825300667434931,
+              0.9869990665465593,
+              1.2862506384650867,
+              1.2950217016041279,
+              1.6650635749101639,
+              1.6776884635910392,
+              2.909137395077518,
+              3.1550440192222595,
+              4.925315856933594
+            ],
+            "y": [
+              1.0,
+              1.0,
+              0.8333333333333334,
+              0.8333333333333334,
+              0.5714285714285714,
+              0.5714285714285714,
+              0.5,
+              0.5,
+              0.4666666666666667,
+              0.4666666666666667,
+              0.13636363636363635,
+              0.13636363636363635,
+              0.07692307692307693,
+              0.07692307692307693,
+              0.0,
+              0.0
+            ]
+          },
+          "ece_before": null,
+          "ece_after": 0.0937
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "11": {
+        "method": "mean_token_entropy",
+        "cost": 1.0,
+        "auroc": 0.8226,
+        "probability": false,
+        "calibration": {
+          "type": "isotonic",
+          "parameters": {
+            "x": [
+              0.10773010503035038,
+              0.2560249730789413,
+              0.3372505617638429,
+              0.6105600893497467,
+              0.6489823162555695,
+              0.9532058537006378,
+              0.9814705848693848,
+              0.9825300667434931,
+              0.9869990665465593,
+              1.2862506384650867,
+              1.2950217016041279,
+              1.6650635749101639,
+              1.6776884635910392,
+              2.909137395077518,
+              3.1550440192222595,
+              4.925315856933594
+            ],
+            "y": [
+              1.0,
+              1.0,
+              0.8333333333333334,
+              0.8333333333333334,
+              0.5714285714285714,
+              0.5714285714285714,
+              0.5,
+              0.5,
+              0.4666666666666667,
+              0.4666666666666667,
+              0.13636363636363635,
+              0.13636363636363635,
+              0.07692307692307693,
+              0.07692307692307693,
+              0.0,
+              0.0
+            ]
+          },
+          "ece_before": null,
+          "ece_after": 0.0937
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "12": {
+        "method": "mean_token_entropy",
+        "cost": 1.0,
+        "auroc": 0.8226,
+        "probability": false,
+        "calibration": {
+          "type": "isotonic",
+          "parameters": {
+            "x": [
+              0.10773010503035038,
+              0.2560249730789413,
+              0.3372505617638429,
+              0.6105600893497467,
+              0.6489823162555695,
+              0.9532058537006378,
+              0.9814705848693848,
+              0.9825300667434931,
+              0.9869990665465593,
+              1.2862506384650867,
+              1.2950217016041279,
+              1.6650635749101639,
+              1.6776884635910392,
+              2.909137395077518,
+              3.1550440192222595,
+              4.925315856933594
+            ],
+            "y": [
+              1.0,
+              1.0,
+              0.8333333333333334,
+              0.8333333333333334,
+              0.5714285714285714,
+              0.5714285714285714,
+              0.5,
+              0.5,
+              0.4666666666666667,
+              0.4666666666666667,
+              0.13636363636363635,
+              0.13636363636363635,
+              0.07692307692307693,
+              0.07692307692307693,
+              0.0,
+              0.0
+            ]
+          },
+          "ece_before": null,
+          "ece_after": 0.0937
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "13": {
+        "method": "mean_token_entropy",
+        "cost": 1.0,
+        "auroc": 0.8226,
+        "probability": false,
+        "calibration": {
+          "type": "isotonic",
+          "parameters": {
+            "x": [
+              0.10773010503035038,
+              0.2560249730789413,
+              0.3372505617638429,
+              0.6105600893497467,
+              0.6489823162555695,
+              0.9532058537006378,
+              0.9814705848693848,
+              0.9825300667434931,
+              0.9869990665465593,
+              1.2862506384650867,
+              1.2950217016041279,
+              1.6650635749101639,
+              1.6776884635910392,
+              2.909137395077518,
+              3.1550440192222595,
+              4.925315856933594
+            ],
+            "y": [
+              1.0,
+              1.0,
+              0.8333333333333334,
+              0.8333333333333334,
+              0.5714285714285714,
+              0.5714285714285714,
+              0.5,
+              0.5,
+              0.4666666666666667,
+              0.4666666666666667,
+              0.13636363636363635,
+              0.13636363636363635,
+              0.07692307692307693,
+              0.07692307692307693,
+              0.0,
+              0.0
+            ]
+          },
+          "ece_before": null,
+          "ece_after": 0.0937
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "inf": {
+        "method": "mean_token_entropy",
+        "cost": 1.0,
+        "auroc": 0.8226,
+        "probability": false,
+        "calibration": {
+          "type": "isotonic",
+          "parameters": {
+            "x": [
+              0.10773010503035038,
+              0.2560249730789413,
+              0.3372505617638429,
+              0.6105600893497467,
+              0.6489823162555695,
+              0.9532058537006378,
+              0.9814705848693848,
+              0.9825300667434931,
+              0.9869990665465593,
+              1.2862506384650867,
+              1.2950217016041279,
+              1.6650635749101639,
+              1.6776884635910392,
+              2.909137395077518,
+              3.1550440192222595,
+              4.925315856933594
+            ],
+            "y": [
+              1.0,
+              1.0,
+              0.8333333333333334,
+              0.8333333333333334,
+              0.5714285714285714,
+              0.5714285714285714,
+              0.5,
+              0.5,
+              0.4666666666666667,
+              0.4666666666666667,
+              0.13636363636363635,
+              0.13636363636363635,
+              0.07692307692307693,
+              0.07692307692307693,
+              0.0,
+              0.0
+            ]
+          },
+          "ece_before": null,
+          "ece_after": 0.0937
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      }
+    }
+  },
+  "cost_mode": "aware",
+  "min_auroc_low": 0.5,
+  "schema_version": 2,
+  "created_at": "2026-12-07T19:07:51+00:00"
+}

@@ -1,0 +1,556 @@
+{
+  "model": "gemma3-1b",
+  "model_id": "google/gemma-3-1b-it",
+  "dataset": "triviaqa",
+  "n_questions": 200,
+  "split_seed": 0,
+  "calibration_size": 100,
+  "method": {
+    "name": "msp",
+    "family": "baseline",
+    "access": "logprobs",
+    "cost": 1.0,
+    "parameters": {},
+    "probability": false,
+    "support_level": 1,
+    "support_ceiling": 3
+  },
+  "reason": "msp has the highest AUROC (0.783); the tied methods are not cheaper.",
+  "calibration_metrics": {
+    "auroc": 0.7834,
+    "auroc_low": 0.6771,
+    "auroc_high": 0.8666,
+    "prr": 0.5266,
+    "prr_low": 0.2653,
+    "prr_high": 0.7174
+  },
+  "held_out_metrics": {
+    "auroc": 0.7595,
+    "auroc_low": 0.6522,
+    "auroc_high": 0.8576,
+    "prr": 0.4695,
+    "prr_low": 0.2183,
+    "prr_high": 0.6902
+  },
+  "calibration": {
+    "type": "platt",
+    "parameters": {
+      "a": 1.4577962375620488,
+      "b": -0.201956557596277
+    },
+    "ece_before": null,
+    "ece_after": 0.0985
+  },
+  "candidates": {
+    "msp": {
+      "auroc": 0.7834,
+      "auroc_low": 0.6771,
+      "auroc_high": 0.8666,
+      "prr": 0.5266,
+      "prr_low": 0.2653,
+      "prr_high": 0.7174
+    },
+    "eccentricity": {
+      "auroc": 0.7821,
+      "auroc_low": 0.6805,
+      "auroc_high": 0.8672,
+      "prr": 0.4838,
+      "prr_low": 0.251,
+      "prr_high": 0.692
+    },
+    "lexical_similarity": {
+      "auroc": 0.7775,
+      "auroc_low": 0.6776,
+      "auroc_high": 0.8625,
+      "prr": 0.481,
+      "prr_low": 0.2471,
+      "prr_high": 0.6699
+    },
+    "eig_val_laplacian": {
+      "auroc": 0.7752,
+      "auroc_low": 0.6732,
+      "auroc_high": 0.8599,
+      "prr": 0.4736,
+      "prr_low": 0.2408,
+      "prr_high": 0.6798
+    },
+    "deg_mat": {
+      "auroc": 0.7742,
+      "auroc_low": 0.6753,
+      "auroc_high": 0.856,
+      "prr": 0.4671,
+      "prr_low": 0.2297,
+      "prr_high": 0.6721
+    },
+    "mean_token_entropy": {
+      "auroc": 0.7702,
+      "auroc_low": 0.6562,
+      "auroc_high": 0.8597,
+      "prr": 0.5,
+      "prr_low": 0.223,
+      "prr_high": 0.7012
+    },
+    "cocoa_msp": {
+      "auroc": 0.7692,
+      "auroc_low": 0.6608,
+      "auroc_high": 0.8532,
+      "prr": 0.4627,
+      "prr_low": 0.2241,
+      "prr_high": 0.665
+    },
+    "cocoa_p_true": {
+      "auroc": 0.7676,
+      "auroc_low": 0.6419,
+      "auroc_high": 0.871,
+      "prr": 0.485,
+      "prr_low": 0.2405,
+      "prr_high": 0.705
+    },
+    "semantic_entropy": {
+      "auroc": 0.7666,
+      "auroc_low": 0.6544,
+      "auroc_high": 0.8524,
+      "prr": 0.4283,
+      "prr_low": 0.203,
+      "prr_high": 0.6383
+    },
+    "discrete_semantic_entropy": {
+      "auroc": 0.7638,
+      "auroc_low": 0.6599,
+      "auroc_high": 0.8438,
+      "prr": 0.4221,
+      "prr_low": 0.2034,
+      "prr_high": 0.6351
+    },
+    "largest_cluster_share": {
+      "auroc": 0.7638,
+      "auroc_low": 0.6596,
+      "auroc_high": 0.8488,
+      "prr": 0.4254,
+      "prr_low": 0.2074,
+      "prr_high": 0.635
+    },
+    "greedy_cluster_share": {
+      "auroc": 0.7623,
+      "auroc_low": 0.6601,
+      "auroc_high": 0.8473,
+      "prr": 0.426,
+      "prr_low": 0.2135,
+      "prr_high": 0.6339
+    },
+    "num_semantic_sets": {
+      "auroc": 0.756,
+      "auroc_low": 0.6491,
+      "auroc_high": 0.844,
+      "prr": 0.4211,
+      "prr_low": 0.1981,
+      "prr_high": 0.6315
+    },
+    "likelihood_mean": {
+      "auroc": 0.7509,
+      "auroc_low": 0.6294,
+      "auroc_high": 0.8458,
+      "prr": 0.4764,
+      "prr_low": 0.2045,
+      "prr_high": 0.6747
+    },
+    "p_true_zeroshot": {
+      "auroc": 0.6377,
+      "auroc_low": 0.5099,
+      "auroc_high": 0.7617,
+      "prr": 0.2668,
+      "prr_low": -0.0104,
+      "prr_high": 0.5035
+    },
+    "p_true_brainstorm": {
+      "auroc": 0.553,
+      "auroc_low": 0.4255,
+      "auroc_high": 0.683,
+      "prr": 0.1858,
+      "prr_low": -0.0806,
+      "prr_high": 0.4303
+    }
+  },
+  "tiers": {
+    "text_only": {
+      "1": null,
+      "2": null,
+      "11": {
+        "method": "lexical_similarity",
+        "cost": 11.0,
+        "auroc": 0.7775,
+        "probability": false,
+        "calibration": {
+          "type": "isotonic",
+          "parameters": {
+            "x": [
+              -1.0,
+              -0.95,
+              -0.9,
+              -0.8,
+              -0.4666666666666667,
+              -0.40952380952380957,
+              -0.37777777777777777,
+              -0.37333333333333335,
+              -0.3111111111111111,
+              -0.3,
+              -0.014444444444444446
+            ],
+            "y": [
+              0.5909090909090909,
+              0.5,
+              0.5,
+              0.29411764705882354,
+              0.29411764705882354,
+              0.125,
+              0.125,
+              0.1111111111111111,
+              0.1111111111111111,
+              0.0,
+              0.0
+            ]
+          },
+          "ece_before": null,
+          "ece_after": 0.045
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "12": {
+        "method": "lexical_similarity",
+        "cost": 11.0,
+        "auroc": 0.7775,
+        "probability": false,
+        "calibration": {
+          "type": "isotonic",
+          "parameters": {
+            "x": [
+              -1.0,
+              -0.95,
+              -0.9,
+              -0.8,
+              -0.4666666666666667,
+              -0.40952380952380957,
+              -0.37777777777777777,
+              -0.37333333333333335,
+              -0.3111111111111111,
+              -0.3,
+              -0.014444444444444446
+            ],
+            "y": [
+              0.5909090909090909,
+              0.5,
+              0.5,
+              0.29411764705882354,
+              0.29411764705882354,
+              0.125,
+              0.125,
+              0.1111111111111111,
+              0.1111111111111111,
+              0.0,
+              0.0
+            ]
+          },
+          "ece_before": null,
+          "ece_after": 0.045
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "13": {
+        "method": "lexical_similarity",
+        "cost": 11.0,
+        "auroc": 0.7775,
+        "probability": false,
+        "calibration": {
+          "type": "isotonic",
+          "parameters": {
+            "x": [
+              -1.0,
+              -0.95,
+              -0.9,
+              -0.8,
+              -0.4666666666666667,
+              -0.40952380952380957,
+              -0.37777777777777777,
+              -0.37333333333333335,
+              -0.3111111111111111,
+              -0.3,
+              -0.014444444444444446
+            ],
+            "y": [
+              0.5909090909090909,
+              0.5,
+              0.5,
+              0.29411764705882354,
+              0.29411764705882354,
+              0.125,
+              0.125,
+              0.1111111111111111,
+              0.1111111111111111,
+              0.0,
+              0.0
+            ]
+          },
+          "ece_before": null,
+          "ece_after": 0.045
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "inf": {
+        "method": "lexical_similarity",
+        "cost": 11.0,
+        "auroc": 0.7775,
+        "probability": false,
+        "calibration": {
+          "type": "isotonic",
+          "parameters": {
+            "x": [
+              -1.0,
+              -0.95,
+              -0.9,
+              -0.8,
+              -0.4666666666666667,
+              -0.40952380952380957,
+              -0.37777777777777777,
+              -0.37333333333333335,
+              -0.3111111111111111,
+              -0.3,
+              -0.014444444444444446
+            ],
+            "y": [
+              0.5909090909090909,
+              0.5,
+              0.5,
+              0.29411764705882354,
+              0.29411764705882354,
+              0.125,
+              0.125,
+              0.1111111111111111,
+              0.1111111111111111,
+              0.0,
+              0.0
+            ]
+          },
+          "ece_before": null,
+          "ece_after": 0.045
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      }
+    },
+    "logprobs": {
+      "1": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "2": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "11": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "12": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "13": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "inf": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      }
+    },
+    "white_box": {
+      "1": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "2": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "11": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "12": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "13": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "inf": {
+        "method": "msp",
+        "cost": 1.0,
+        "auroc": 0.7834,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 1.4577962375620488,
+            "b": -0.201956557596277
+          },
+          "ece_before": null,
+          "ece_after": 0.0985
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      }
+    }
+  },
+  "cost_mode": "aware",
+  "min_auroc_low": 0.5,
+  "schema_version": 2,
+  "created_at": "2026-12-07T19:08:04+00:00"
+}
