@@ -85,6 +85,7 @@ models:
     hf_id: Qwen/Qwen3-1.7B
     family: qwen3
     size: 1.7B
+    status: benchmarked
     license: apache-2.0
     chat_template_kwargs:
       enable_thinking: false  # otherwise the answer starts with a think block and hits the token limit
@@ -92,6 +93,7 @@ models:
     hf_id: meta-llama/Llama-3.2-1B-Instruct
     family: llama3.2
     size: 1B
+    status: benchmarked
     gated: true
     license: llama3.2
   llama3.2-3b:
@@ -104,13 +106,15 @@ models:
     hf_id: google/gemma-3-1b-it
     family: gemma3
     size: 1B
+    status: benchmarked
     gated: true
     license: gemma
-    precision: bfloat16  # float16 can overflow on Gemma
+    precision: float32  # the TriviaQA-200 cache was made in float32 (bfloat16 is slow on CPU); float16 can overflow on Gemma
   phi4-mini:
     hf_id: microsoft/Phi-4-mini-instruct
     family: phi4
     size: 3.8B
+    status: benchmarked
     license: mit
     # transformers has this architecture built in; set trust_remote_code: true only if loading fails
   olmo2-1b:
