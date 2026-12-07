@@ -46,19 +46,20 @@ every `configs/*.yaml` as a run config. Keys: family, size label, status (`bench
 
 - the id the backend needs: `hf_id` for `hf`; `model_id` (and `endpoint`) for `openai_compat`, so a
   model without Hugging Face weights, such as Ollama's `qwen2.5:0.5b`, fits the same format;
-- `chat_template_kwargs`, `stop_strings` (extra stop strings of a family, filled from the Day 4 smoke
+- `chat_template_kwargs`, `stop_strings` (extra stop strings of a family, filled from the smoke
   runs; the HF backend cuts the answer and its scored tokens before the first one), `trust_remote_code`;
 - `generation`: overrides of the project's generation defaults;
 - `signals`: the signals the model provides, when they differ from its backend's default (`hf`: white
   box without hidden states; `openai_compat`: text only, since servers differ in whether they return
   log-probs). `common.models.model_signals(spec)` gives the result, for `cli methods --model`.
 
-`common/models.py` reads it (`get_model`, `model_names`, `hf_ids`, `model_signals`) and rejects unknown
+`common/models.py` reads it (`get_model`, `model_names`, `hf_ids`, `model_ids`, `model_signals`) and rejects unknown
 keys and values, so a typo fails loudly. Family differences live in this file as data, not as code
 branches.
 
-`scripts/generate.py` accepts every hf model of the registry (`MODELS`), benchmarked or candidate, so
-the new-family runs need no code change.
+`scripts/generate.py` accepts every model of the registry, any backend, benchmarked or candidate
+(`MODELS = model_ids()`: `hf_id` or `model_id`), so the new-family and text-only runs need no code
+change.
 Moving the other lists (`MODEL_ORDER`, `SIZE_LABEL`, the scripts' own `MODELS`) is part of the
 pipeline and method work (plan, persons B and E).
 
@@ -118,12 +119,49 @@ v3 keeps every v2 field, so all methods keep reading old caches. New:
 - rows: `greedy_token_logprobs_raw`, `greedy_token_entropies_raw`, `greedy_ll_sum_raw`,
   `greedy_ll_mean_raw`, `samples_ll_sum_raw`, `samples_ll_mean_raw` (`scripts.generate.cache_fields`). The v2 fields keep the processed
   values, so old and new caches mean the same thing for the same field name.
-- `.meta.json` settings: `cache_version: 3`, `backend`, `logprob_source` (`raw_and_processed`), and
-  `generation_params` with every value used. The model's own sampling defaults stay in
+- `.meta.json` settings: `cache_version: 3`, `backend`, `logprob_source` (`raw_and_processed`, or
+  `none` for a text-only backend), and `generation_params` with every value used. The model's own sampling defaults stay in
   `environment.model_generation_config` for reference.
+
+A backend without `TOKEN_LOGPROBS` in its signals (`openai_compat`) writes the same row keys with
+every log-prob field null (`scripts.generate.LOGPROB_FIELDS`): its `Generation` carries no token
+statistics, and the 0.0 an empty list would give reads as a certain answer. Readers test for null;
+the method selection keeps log-prob methods away from such a model anyway (`model_signals`).
 
 `common.generation.generate_answers` (used by the API and the semantic demo) now returns the raw
 fields too, but keeps the v2 tokenization until those callers move to the backend.
+
+## Adding a backend
+
+`load_backend` and `ignored_params` (`common/backends/__init__.py`) pick the class from the model's
+`backend` field, so a new backend is:
+
+1. a file `common/backends/<name>.py` with a class that follows `ModelBackend`: `load(spec)`,
+   `capabilities()`, `generate`, `chat`, `score_next_token`, `hidden_states`, and an `ignored_params`
+   class attribute. Calls for a signal it lacks raise `UnsupportedSignalError`.
+2. one branch each in `load_backend` and `ignored_params`, an entry in `common.models._BACKEND_ID`
+   (which key holds the model's id) and in `BACKEND_SIGNALS` (what it provides by default);
+3. a `models.yaml` entry with `backend: <name>`.
+
+`scripts/generate.py` then writes its caches without change; without `TOKEN_LOGPROBS` the log-prob
+fields are null (Cache v3). `tests/test_generate_backends.py` runs generate.py end to end through the
+text-only backend against a fake server.
+
+### Hidden states (extension point)
+
+`HIDDEN_STATES` is declared but not provided: `BACKEND_SIGNALS["hf"]` leaves it out and
+`HFBackend.hidden_states` raises `UnsupportedSignalError`, so no method that needs it is selected.
+To add it:
+
+- implement `HFBackend.hidden_states(text)`: one forward pass with `output_hidden_states=True` on the
+  templated text (same `render_prompt` and `encode` as generation, so positions match the answer
+  tokens), returning per layer the states of the answer tokens (or a pooled vector, as the method
+  needs);
+- remove `- {Signal.HIDDEN_STATES}` from `BACKEND_SIGNALS["hf"]`;
+- store nothing in the cache: hidden states are large and method-specific, so a method calls the
+  backend (or reads its own result file) instead of a cache field.
+
+A text-only backend keeps raising, as a chat API returns no states.
 
 ## Rescoring v2 caches
 
@@ -150,8 +188,11 @@ not change.
   token count mismatches.
 - `--verify K` (default 5) generates the greedy answer of the first K questions again and compares
   its raw log-probs from generation with teacher forcing of the same text. The largest difference is
-  recorded as `logprob_agreement` in `results/validation/<model>.json` (`common.support`, passes at
-  most 1e-4).
+  recorded as `logprob_agreement` in `results/validation/<model>.json` (`common.support`). It passes
+  at most `TOLERANCES[precision]`: 1e-4 in float32 (observed 1e-5), 1e-2 in float16 and bfloat16,
+  whose rounding alone moves logits by about that much (qwen7b, float16 on MPS: 2.3e-3). An answer
+  that re-tokenizes into another token count is counted, not failed. `--verify-only` reruns just
+  this check on a rescored cache and updates the report and the record.
 
 ## Reproducing v2 caches
 

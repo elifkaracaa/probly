@@ -34,7 +34,7 @@ from common.data import cache_path, load_jsonl
 from common.io import RESULTS_ROOT
 from common.registry import REGISTRY
 from common.summary import model_key, summary_table
-from common.support import LEGEND, matrix_table, open_checks, support_matrix
+from common.support import LEGEND, SEMANTIC_MODELS, load_records, matrix_table, open_checks, support_matrix
 from scripts.run_benchmark import add_registry_columns
 
 if TYPE_CHECKING:
@@ -46,6 +46,7 @@ NO_SIGNAL = "none (no method beats random)"
 NOT_TIED = "none tied with the best"  # e.g. only a white-box method reaches the best AUROC
 API_ACCESS = ("text_only", "logprobs")  # what an OpenAI-compatible API gives
 COMPARE_RUN = ("triviaqa", 200)  # the run every model has; used for the methods x models table
+SEMANTIC_RECORD = "semantic_entropy.json"  # any semantic score record names the setup in its "nli" field
 
 
 @dataclass
@@ -61,6 +62,8 @@ class RunReport:
         table: One row per evaluated method (summary columns plus family, access, cost).
         pick: Cheapest registered method that is best or tied with the best (any access).
         pick_api: The same among methods that work through an API (text or log-probabilities).
+        semantic: Tag of the semantic model behind the run's semantic methods (the ``"nli"`` field
+            of their records), e.g. ``"deberta-large"``; empty if the run has none.
     """
 
     model: str
@@ -71,6 +74,7 @@ class RunReport:
     table: pd.DataFrame
     pick: str
     pick_api: str
+    semantic: str = ""
 
     @property
     def name(self) -> str:
@@ -123,6 +127,14 @@ def pick_method(table: pd.DataFrame, access: tuple[str, ...] | None = None) -> s
     return str(candidates.sort_values(["cost_value", "auroc"], ascending=[True, False]).iloc[0]["method"])
 
 
+def semantic_tag(run_dir: Path) -> str:
+    """Tag of the semantic model that built a run's semantic scores, read from their record."""
+    path = run_dir / SEMANTIC_RECORD
+    if not path.exists():
+        return ""
+    return str(json.loads(path.read_text()).get("nli", ""))
+
+
 def evaluate_run(model: str, dataset: str, n: int, results_root: Path = RESULTS_ROOT, n_boot: int = 1000) -> RunReport:
     """Score every method file of one run and pick the cheapest method tied with the best."""
     path = cache_path(model, n, dataset)
@@ -136,7 +148,10 @@ def evaluate_run(model: str, dataset: str, n: int, results_root: Path = RESULTS_
     table = add_registry_columns(table[table["status"] == "ok"].reset_index(drop=True))
     table = table.sort_values("auroc", ascending=False).reset_index(drop=True)
     accuracy = sum(bool(row["correct"]) for row in rows) / len(rows)
-    return RunReport(model, dataset, n, accuracy, settings, table, pick_method(table), pick_method(table, API_ACCESS))
+    semantic = semantic_tag(results_root / model / f"{dataset}_{n}")
+    return RunReport(
+        model, dataset, n, accuracy, settings, table, pick_method(table), pick_method(table, API_ACCESS), semantic
+    )
 
 
 def number(value: object, digits: int = 3) -> str:
@@ -188,11 +203,22 @@ def overview_rows(runs: list[RunReport]) -> tuple[list[str], list[list[str]]]:
         "accuracy",
         "precision, device",
         "methods",
+        "semantic model",
         "pick",
         "pick via API",
     ]
     cells = [
-        [r.model, r.dataset, str(r.n), f"{r.accuracy:.3f}", r.settings, str(len(r.table)), r.pick, r.pick_api]
+        [
+            r.model,
+            r.dataset,
+            str(r.n),
+            f"{r.accuracy:.3f}",
+            r.settings,
+            str(len(r.table)),
+            r.semantic,
+            r.pick,
+            r.pick_api,
+        ]
         for r in runs
     ]
     return header, cells
@@ -254,6 +280,53 @@ def support_section() -> tuple[list[str], list[list[str]], list[str]]:
     return header, cells, open_lines
 
 
+SEMANTIC_INTRO = (
+    "The semantic methods (semantic entropy, discrete SE, the graph measures) read one matrix per question "
+    "that a semantic model builds. The benchmark uses deberta-large (column *semantic model* above). "
+    "`scripts/compare_semantic_models.py` compares it with deberta-base, roberta-large and the embedding "
+    "backend (mpnet) on the same answers; *SE vs reference* is the paired bootstrap difference of SE AUROC "
+    "against deberta-large, *ARI* the agreement of the sample clusters with it (1 = same clusters). "
+    "*Checks* is the outcome of `cli check-semantic` (label mapping and probe pairs for NLI, embedding "
+    "checks for mpnet). Full tables: `results/semantic_models.md`."
+)
+
+
+def semantic_section(results_root: Path = RESULTS_ROOT) -> tuple[list[str], list[list[str]]] | None:
+    """Which semantic model builds the semantic space: the comparison, per LLM and setup.
+
+    Returns:
+        Header and cells, or None if ``results/semantic_models.json`` does not exist yet.
+    """
+    path = results_root / "semantic_models.json"
+    if not path.exists():
+        return None
+    comparison = json.loads(path.read_text())
+    checks = load_records(SEMANTIC_MODELS)
+    header = ["model", "semantic model", "SE AUROC", "EigVal AUROC", "SE vs reference", "mean ARI", "checks"]
+    cells = []
+    for model, result in comparison.items():
+        for name, setup in result["setups"].items():
+            d = setup["se_vs_reference"]
+            if name == result.get("reference"):
+                versus = "reference"
+            else:
+                versus = f"{d['diff']:+.3f} [{d['ci_low']:+.3f}, {d['ci_high']:+.3f}]"
+            record = checks.get(f"semantic_probe:{setup['tag']}")
+            status = "not run" if record is None else ("passed" if record["passed"] else "failed")
+            cells.append(
+                [
+                    model,
+                    name,
+                    number(setup["auroc"]["semantic_entropy"]),
+                    number(setup["auroc"]["eig_val_laplacian"]),
+                    versus,
+                    number(setup["mean_ari"]),
+                    status,
+                ]
+            )
+    return header, cells
+
+
 def to_markdown(runs: list[RunReport], n_boot: int) -> str:
     """The whole report as Markdown."""
     stamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
@@ -271,6 +344,9 @@ def to_markdown(runs: list[RunReport], n_boot: int) -> str:
     support_header, support_cells, open_lines = support_section()
     lines += [f"## Support levels, {COMPARE_RUN[0]} {COMPARE_RUN[1]}", "", LEGEND, ""]
     lines += [*markdown_table(support_header, support_cells), "", *open_lines, ""]
+    semantic = semantic_section()
+    if semantic is not None:
+        lines += ["## Semantic model", "", SEMANTIC_INTRO, "", *markdown_table(*semantic), ""]
     for run in runs:
         lines += [f"## {run.name}", "", f"Accuracy {run.accuracy:.3f}, {run.settings}.", ""]
         lines += [*markdown_table(*run_rows(run)), ""]
@@ -343,6 +419,13 @@ def to_html(runs: list[RunReport], n_boot: int) -> str:
         html_table(support_header, support_cells),
         "<ul>" + "".join(f"<li>{html.escape(line[2:])}</li>" for line in open_lines if line.startswith("- ")) + "</ul>",
     ]
+    semantic = semantic_section()
+    if semantic is not None:
+        parts += [
+            "<h2>Semantic model</h2>",
+            f'<p class="note">{html.escape(SEMANTIC_INTRO).replace("*", "").replace("`", "")}</p>',
+            html_table(*semantic),
+        ]
     for run in runs:
         header, cells = run_rows(run)
         classes = [row_class(str(row["vs_best"]), row["method"] == run.pick) for _, row in run.table.iterrows()]

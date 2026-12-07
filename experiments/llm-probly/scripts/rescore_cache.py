@@ -21,7 +21,9 @@ What it writes:
 * with ``--verify K`` (default 5): the greedy answers of the first K questions are generated
   again, their raw log-probs from generation are compared with teacher forcing of the same
   text, and the largest difference is recorded as ``logprob_agreement`` in
-  ``results/validation/<model>.json`` (passes at most 1e-4).
+  ``results/validation/<model>.json`` (passes at most ``TOLERANCES[precision]``: 1e-4 in float32,
+  1e-2 in float16 and bfloat16). ``--verify-only`` runs just this check on a cache that is already
+  rescored and updates the report and the record, without touching the cache.
 
 The script refuses a cache whose generation settings differ from the model's entry in
 ``configs/registry/models.yaml`` (the v3 meta would then describe the wrong sampling), and a
@@ -49,8 +51,14 @@ import transformers
 if TYPE_CHECKING:
     from pathlib import Path
 
-TOLERANCE = 1e-4
-"""Largest raw log-prob difference between generation and teacher forcing that counts as agreement."""
+TOLERANCES = {"float32": 1e-4, "float16": 1e-2, "bfloat16": 1e-2}
+"""Largest raw log-prob difference between generation and teacher forcing that counts as agreement.
+
+Generation computes each step with a KV cache, teacher forcing the whole answer in one forward
+pass; the sums run in another order. In float32 that moves log-probs by about 1e-5. float16 and
+bfloat16 keep 11 and 8 significant bits, so logits of size 10 to 30 already carry rounding errors of
+about 1e-2 (qwen7b in float16 on MPS: 2.3e-3).
+"""
 LOGPROB_SOURCE = "processed_generated_raw_teacher_forced"
 """``logprob_source`` of a rescored cache: v2 fields from generation, raw fields from teacher forcing."""
 HF_DEFAULTS = {"top_p": 1.0, "top_k": 50, "repetition_penalty": 1.0}
@@ -67,6 +75,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--precision", choices=sorted(PRECISIONS), default=None, help="default: the cache's")
     parser.add_argument("--verify", type=int, default=5, help="questions to generate again for the agreement check")
     parser.add_argument("--force", action="store_true", help="rescore despite other settings or existing raw fields")
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="only run the agreement check on a rescored cache (updates the report and the record)",
+    )
     return parser.parse_args(argv)
 
 
@@ -206,12 +219,17 @@ def diff_report(rows: list[dict]) -> dict[str, Any]:
     }
 
 
-def verify(backend: HFBackend, rows: list[dict], prompts: dict[int, str], k: int) -> dict[str, Any]:
+def verify(
+    backend: HFBackend, rows: list[dict], prompts: dict[int, str], k: int, tolerance: float = TOLERANCES["float32"]
+) -> dict[str, Any]:
     """Generate the greedy answer of the first ``k`` questions again and compare raw log-probs.
 
     The raw log-probs from generation (``output_logits``) and from teacher forcing of the same
-    text must agree; this is what makes the rescored fields mean the same as in a generated v3
-    cache. Also counts how many regenerated answers equal the stored ones.
+    text must agree within ``tolerance``; this is what makes the rescored fields mean the same as
+    in a generated v3 cache. An answer whose text re-tokenizes into another number of tokens
+    (generated ``Gerald`` as one token, the text gives ``G`` + ``erald``) cannot be compared token
+    by token; it is counted, not failed, as the report counts the same cases over the whole cache.
+    Also counts how many regenerated answers equal the stored ones.
     """
     params = generation_params(backend.spec)
     max_diff, mismatched, same_text, compared = 0.0, 0, 0, 0
@@ -232,8 +250,8 @@ def verify(backend: HFBackend, rows: list[dict], prompts: dict[int, str], k: int
         "token_count_mismatch": mismatched,
         "same_greedy_text_as_cache": same_text,
         "max_abs_diff": max_diff,
-        "tolerance": TOLERANCE,
-        "passed": compared > 0 and mismatched == 0 and max_diff <= TOLERANCE,
+        "tolerance": tolerance,
+        "passed": compared > 0 and max_diff <= tolerance,
     }
 
 
@@ -275,6 +293,33 @@ def write_atomic(path: Path, text: str) -> None:
     tmp.replace(path)
 
 
+def agreement(args: argparse.Namespace, backend: HFBackend, rows: list[dict], prompts: dict[int, str]) -> dict:
+    """Run ``verify`` at the tolerance of the run's precision and record it for ``common.support``."""
+    check = verify(backend, rows, prompts, args.verify, TOLERANCES.get(args.precision, TOLERANCES["float32"]))
+    check["precision"] = args.precision
+    where = record_check(
+        args.model,
+        "logprob_agreement",
+        passed=check["passed"],
+        value=check["max_abs_diff"],
+        source="scripts/rescore_cache.py",
+    )
+    print(f"logprob_agreement: {check} -> {where}")
+    return check
+
+
+def verify_and_record(
+    args: argparse.Namespace, backend: HFBackend, rows: list[dict], prompts: dict[int, str], report_path: Path
+) -> None:
+    """``--verify-only``: the agreement check alone, written into the existing report."""
+    if not all(r.get("greedy_token_logprobs_raw") is not None for r in rows):
+        msg = "--verify-only needs a rescored cache; run without it first."
+        raise SystemExit(msg)
+    report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {}
+    report["logprob_agreement"] = agreement(args, backend, rows, prompts)
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> None:
     """Rescore one cache and write the cache, its meta, the diff report and the agreement record."""
     args = parse_args(argv)
@@ -297,7 +342,7 @@ def main(argv: list[str] | None = None) -> None:
             f"({{key: (cache, models.yaml)}} = {mismatch}); fix the entry or pass --force."
         )
         raise SystemExit(msg)
-    if all("greedy_token_logprobs_raw" in r for r in rows) and not args.force:
+    if all("greedy_token_logprobs_raw" in r for r in rows) and not (args.force or args.verify_only):
         msg = f"{out_path} already has raw log-probs; pass --force to compute them again."
         raise SystemExit(msg)
     args.precision = args.precision or meta["settings"]["precision"]
@@ -315,6 +360,10 @@ def main(argv: list[str] | None = None) -> None:
         msg = f"{args.model} has no white-box backend; only hf models can be teacher-forced."
         raise SystemExit(msg)
 
+    if args.verify_only:
+        verify_and_record(args, backend, rows, prompts, report_path)
+        return
+
     print(f"{MODELS[args.model]}: rescoring {len(rows)} rows of {out_path}", flush=True)
     rescored, examples = rescore_rows(backend, rows, prompts)
     report: dict[str, Any] = {
@@ -325,15 +374,7 @@ def main(argv: list[str] | None = None) -> None:
         "token_count_mismatch_examples": examples,
     }
     if args.verify > 0:
-        report["logprob_agreement"] = check = verify(backend, rows, prompts, args.verify)
-        where = record_check(
-            args.model,
-            "logprob_agreement",
-            passed=check["passed"],
-            value=check["max_abs_diff"],
-            source="scripts/rescore_cache.py",
-        )
-        print(f"logprob_agreement: {check} -> {where}")
+        report["logprob_agreement"] = agreement(args, backend, rows, prompts)
 
     write_atomic(out_path, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rescored))
     write_atomic(meta_path, json.dumps(v3_meta(args, meta, report_path), indent=2) + "\n")

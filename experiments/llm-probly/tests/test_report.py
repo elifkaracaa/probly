@@ -103,3 +103,46 @@ def test_html_is_one_page_with_escaped_cells(runs):
     assert "<script>x</script>" not in page
     assert "&lt;script&gt;" in page
     assert 'class="tied pick"' in page
+
+
+def test_the_overview_names_the_semantic_model_of_each_run(runs):
+    runs[0].semantic = "deberta-large"
+    header, cells = report.overview_rows(runs)
+    assert cells[0][header.index("semantic model")] == "deberta-large"
+
+
+def test_semantic_tag_is_read_from_the_semantic_records(tmp_path):
+    (tmp_path / "semantic_entropy.json").write_text(json.dumps({"nli": "embedding-all-mpnet-base-v2@0.9"}))
+    assert report.semantic_tag(tmp_path) == "embedding-all-mpnet-base-v2@0.9"
+    assert report.semantic_tag(tmp_path / "no_run") == ""  # a run without semantic methods
+
+
+def comparison(tmp_path):
+    setup = {
+        "tag": "deberta-large",
+        "auroc": {"semantic_entropy": 0.744, "eig_val_laplacian": 0.758},
+        "se_vs_reference": {"diff": 0.0, "ci_low": 0.0, "ci_high": 0.0},
+        "mean_ari": 1.0,
+    }
+    other = {**setup, "tag": "roberta-large", "se_vs_reference": {"diff": 0.005, "ci_low": -0.011, "ci_high": 0.022}}
+    data = {"qwen0.5b": {"reference": "deberta-large", "setups": {"deberta-large": setup, "roberta-large": other}}}
+    (tmp_path / "semantic_models.json").write_text(json.dumps(data))
+
+
+def test_the_semantic_section_shows_the_comparison_and_the_checks(tmp_path, monkeypatch):
+    comparison(tmp_path)
+    monkeypatch.setattr(report, "load_records", lambda _name: {"semantic_probe:deberta-large": {"passed": True}})
+    section = report.semantic_section(tmp_path)
+    assert section is not None
+    header, cells = section
+    rows = {row[1]: dict(zip(header, row, strict=True)) for row in cells}
+    assert rows["deberta-large"]["SE vs reference"] == "reference"
+    assert rows["deberta-large"]["checks"] == "passed"
+    assert rows["roberta-large"]["SE vs reference"] == "+0.005 [-0.011, +0.022]"
+    assert rows["roberta-large"]["checks"] == "not run"  # no record for this setup
+
+
+def test_without_a_comparison_the_report_has_no_semantic_section(runs, tmp_path, monkeypatch):
+    assert report.semantic_section(tmp_path) is None
+    monkeypatch.setattr(report, "semantic_section", lambda: None)
+    assert "## Semantic model" not in report.to_markdown(runs, n_boot=100)

@@ -29,13 +29,14 @@ def test_benchmarked_models_are_the_old_list():
     assert models.hf_ids() == OLD_MODELS
 
 
-def test_generate_accepts_every_hf_model_of_the_registry():
+def test_generate_accepts_every_model_of_the_registry():
     from scripts.generate import MODELS  # noqa: PLC0415
 
-    assert models.hf_ids(None) == MODELS
+    assert models.model_ids() == MODELS
     assert set(OLD_MODELS.items()) <= set(MODELS.items())
     assert "qwen3-1.7b" in MODELS  # candidates too, for the new-family runs
-    assert "ollama-qwen0.5b" not in MODELS  # not an hf model
+    assert MODELS["ollama-qwen0.5b"] == "qwen2.5:0.5b"  # text-only backend: its model_id
+    assert set(models.hf_ids(None).items()) <= set(MODELS.items())
 
 
 def test_every_config_names_a_registered_model():
