@@ -138,7 +138,8 @@ def settings(args: argparse.Namespace) -> dict:
         "dataset": args.dataset,
         "n": args.n,
         "seed": args.seed,
-        "precision": args.precision,
+        # a local model's dtype; null for a server model (openai_compat), whose precision we neither set nor know
+        "precision": args.precision if get_model(args.model).backend == "hf" else None,
         "instruction": INSTRUCTION if args.dataset == "triviaqa" else f"{MMLU_INSTRUCTION} + LM-Polygraph prompt",
         "backend": get_model(args.model).backend,
         "model_registry_entry": args.model,
