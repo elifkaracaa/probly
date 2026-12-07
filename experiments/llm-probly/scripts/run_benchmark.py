@@ -36,7 +36,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from common.config import (
     expand,
@@ -61,7 +61,7 @@ from common.summary import summary_table, to_markdown
 import pandas as pd
 
 if TYPE_CHECKING:
-    from transformers import PreTrainedModel, PreTrainedTokenizerBase
+    from transformers import PreTrainedTokenizerBase
 
 ROOT = Path(__file__).resolve().parent.parent  # experiments/llm-probly
 
@@ -248,19 +248,21 @@ def choose_methods(methods: dict[str, MethodSpec], config: dict, args: argparse.
     return methods
 
 
-def load_llm(config: dict) -> tuple[PreTrainedModel, PreTrainedTokenizerBase]:
-    """Load the LLM once for all plugins that need it."""
+def load_llm(config: dict) -> tuple[Any, PreTrainedTokenizerBase | None]:
+    """Load the LLM once for all plugins that need it, through its backend (common/backends).
+
+    Returns ``(model, tok)`` for a local model, so the plugins get what they always got, and
+    ``(backend, None)`` for a backend without a model object (a text-only API model); the
+    self-evaluation plugins run through either (``common.self_eval.backend_for``).
+    """
     # Imported here, not at the top: torch and transformers are slow to import
     # and not needed when no plugin uses the model.
-    from scripts.generate import MODELS, PRECISIONS as TORCH_DTYPES  # noqa: PLC0415
-
-    from probly.representer.sampler.huggingface import load_model  # noqa: PLC0415
+    from common.backends import load_backend  # noqa: PLC0415
 
     # Same precision as the cache, so methods see the model that wrote the answers.
-    model, tok = load_model(MODELS[config["model"]], model_kwargs={"dtype": TORCH_DTYPES[config["precision"]]})
-    model = model.to(config["device"])
-    model.eval()
-    return model, tok
+    backend = load_backend(config["model"], device=config["device"], precision=config["precision"])
+    local = getattr(backend, "model", None)
+    return (local, backend.tok) if local is not None else (backend, None)  # ty: ignore[missing-attribute]
 
 
 def run_methods(methods: dict[str, MethodSpec], rows: list[dict], config: dict, run: str, force: bool) -> None:

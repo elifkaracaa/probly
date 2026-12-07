@@ -80,7 +80,6 @@ def main() -> None:
         empirical_p_true(model, tok, r["question"], r["greedy_answer"], n=p_true_empirical.N_SAMPLES)[0] for r in rows
     ]
     old_s = (time.perf_counter() - start) / len(rows)
-    p_true_empirical.BATCH_SIZE = args.batch_size
     new = p_true_empirical.score(rows, model, tok)
     new_s = new["seconds_per_question"]
     new_p = [1.0 - u for u in new["uncertainty"]]
