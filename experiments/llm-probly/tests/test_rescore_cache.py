@@ -262,3 +262,28 @@ def test_verify_only_needs_a_rescored_cache(tmp_path, monkeypatch):
     write_v2_cache(tmp_path, monkeypatch, backend(), n=2)
     with pytest.raises(SystemExit, match="needs a rescored cache"):
         rescore_cache.main(["--model", "qwen0.5b", "--n", "2", "--verify-only"])
+
+
+def test_too_few_comparable_answers_fail_the_check(monkeypatch):
+    b = backend()
+    real = b.teacher_force
+    calls = []
+
+    def mostly_short(p, a, n=None):
+        calls.append(1)
+        out = real(p, a, n)
+        return [(lp[:-1], e[:-1]) if len(calls) <= 2 and lp else (lp, e) for lp, e in out]
+
+    monkeypatch.setattr(b, "teacher_force", mostly_short)
+    rows = [{"id": i, "greedy_answer": ""} for i in range(3)]
+    check = rescore_cache.verify(b, rows, dict.fromkeys(range(3), PROMPT), k=3)
+    assert check["compared"] == 1  # 1 of 3 comparable: less than half
+    assert check["passed"] is False
+
+
+def test_verify_only_refuses_zero_questions(tmp_path, monkeypatch):
+    write_v2_cache(tmp_path, monkeypatch, backend(), n=2)
+    rescore_cache.main(["--model", "qwen0.5b", "--n", "2", "--verify", "0"])
+    with pytest.raises(SystemExit, match="K > 0"):
+        rescore_cache.main(["--model", "qwen0.5b", "--n", "2", "--verify-only", "--verify", "0"])
+    assert "logprob_agreement" not in load_records("qwen0.5b")
