@@ -19,9 +19,10 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING, Any
 
+from common.self_eval import empirical_p_true
 import torch
 
-from probly.representer.self_evaluation.huggingface import HFSelfEvaluator, parse_judgment
+from probly.representer.self_evaluation.huggingface import HFSelfEvaluator
 
 if TYPE_CHECKING:
     from transformers import PreTrainedModel, PreTrainedTokenizerBase
@@ -56,16 +57,10 @@ def score(
 
     uncertainty, failed, parsed_fraction = [], [], []
     for texts in replies:
-        judgments = [parse_judgment(text) for text in texts]
-        parsed = [judgment for judgment in judgments if judgment is not None]
-        parsed_fraction.append(len(parsed) / len(judgments))
-        if not parsed:  # nothing readable: failed with uncertainty 1.0 (contract rule 3)
-            uncertainty.append(1.0)
-            failed.append(True)
-            continue
-        p = sum(parsed) / len(parsed)  # True counts as 1; unreadable replies are left out
-        uncertainty.append(1.0 - p)
-        failed.append(False)
+        judgment = empirical_p_true(texts)  # the shared rule of common/self_eval.py
+        uncertainty.append(judgment.uncertainty)
+        failed.append(judgment.failed)
+        parsed_fraction.append(judgment.parsed_fraction)
 
     return {
         "method": NAME,
