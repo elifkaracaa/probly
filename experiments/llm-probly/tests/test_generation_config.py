@@ -117,6 +117,8 @@ def test_runner_stops_when_the_cache_was_made_with_other_settings(tmp_path, monk
     assert run_benchmark.cache_precision(one()) == "float32"
     meta.write_text(json.dumps({"settings": {"precision": "float32"}}))  # v2: settings not recorded, not checked
     assert run_benchmark.cache_precision(one()) == "float32"
+    meta.write_text(json.dumps({"settings": {"precision": None}}))  # a server model: nothing to compare
+    assert run_benchmark.cache_precision(one(precision="bfloat16")) == "n/a (server model)"
 
 
 def test_generate_writes_a_tagged_cache_for_non_default_settings():

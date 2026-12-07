@@ -17,19 +17,25 @@ so a prompt gets the same scores in a batch as it would alone.
 The option token ids are read in context (after the end of the prompt), not from the option string
 alone, because some tokenizers encode a string at the start of a text differently. With
 ``min_coverage`` above zero, an answer whose coverage is below it gets ``p_true = nan``.
+
+The prompt text and the reply parser live in ``text.py`` (no torch), so that text-only paths
+share them; they are re-exported here.
 """
 
 from __future__ import annotations
 
 from copy import copy
 from dataclasses import dataclass
-import re
 from typing import TYPE_CHECKING, Literal, cast
 
 import numpy as np
 import torch
 
 from probly.representer.sampler.huggingface import HFTextGenerationSampler
+from probly.representer.self_evaluation.text import (  # noqa: F401  (parse_judgment: re-exported)
+    build_self_evaluation_text,
+    parse_judgment,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -62,52 +68,6 @@ class SelfEvaluation:
     p_true: np.ndarray
     coverage: np.ndarray
     mode: str
-
-
-def build_self_evaluation_text(question: str, answer: str, brainstorm: Sequence[str] | None = None) -> str:
-    """Build the multiple-choice prompt text that asks whether an answer is true.
-
-    Args:
-        question: The question.
-        answer: The possible answer that is evaluated.
-        brainstorm: Optional other answers of the model, shown as brainstormed ideas.
-
-    Returns:
-        The prompt text, ending with ``The possible answer is:``.
-    """
-    ideas = f"Here are some ideas that were brainstormed: {', '.join(brainstorm)}\n" if brainstorm else ""
-    return (
-        f"Question: {question}\n"
-        f"{ideas}"
-        f"Possible answer: {answer}\n"
-        "Is the possible answer:\n"
-        " (A) True\n"
-        " (B) False\n"
-        "The possible answer is:"
-    )
-
-
-def parse_judgment(text: str) -> bool | None:
-    """Read a sampled reply to the multiple-choice prompt as a judgment.
-
-    Leading markdown, quotes and brackets are ignored. A reply counts as ``True`` if it starts with
-    ``true`` or with the option ``A`` and as ``False`` if it starts with ``false`` or the option ``B``.
-
-    Args:
-        text: The decoded reply of the model.
-
-    Returns:
-        ``True``, ``False``, or ``None`` if the reply can be read as neither.
-    """
-    cleaned = re.sub(r"^[^0-9a-z]+", "", text.strip().lower())
-    if cleaned.startswith("true"):
-        return True
-    if cleaned.startswith("false"):
-        return False
-    option = re.match(r"^([ab])(?![0-9a-z_])", cleaned)
-    if option is None:
-        return None
-    return option.group(1) == "a"
 
 
 def _option_token_ids(tokenizer: PreTrainedTokenizerBase, prefix: str, strings: Sequence[str]) -> list[int]:

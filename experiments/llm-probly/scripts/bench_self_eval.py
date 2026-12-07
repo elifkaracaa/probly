@@ -15,17 +15,20 @@ import time
 
 from common import reflexive
 from common.data import load_data
+from common.models import get_model, hf_ids
 from methods import p_true_brainstorm, p_true_empirical, p_true_zeroshot
 from scripts.r3_methods import empirical_p_true
 import torch
 
 from probly.representer.sampler.huggingface import load_model
 
-MODELS = {
-    "qwen0.5b": "Qwen/Qwen2.5-0.5B-Instruct",
-    "qwen1.5b": "Qwen/Qwen2.5-1.5B-Instruct",
-    "qwen3b": "Qwen/Qwen2.5-3B-Instruct",
-}
+MODELS = hf_ids()  # short name -> Hugging Face id of the benchmarked models (configs/registry/models.yaml)
+PRECISIONS = ("float32", "float16", "bfloat16")
+
+
+def resolve_precision(run: str, precision: str | None) -> str:
+    """The precision to load: the --precision argument, or the model's entry in models.yaml."""
+    return precision or get_model(run).precision
 
 
 def main() -> None:
@@ -34,12 +37,19 @@ def main() -> None:
     parser.add_argument("--n", type=int, default=200, help="cache size to read")
     parser.add_argument("--questions", type=int, default=50, help="how many questions to time")
     parser.add_argument("--batch-size", type=int, default=8, help="batch size of the new code")
+    parser.add_argument(
+        "--precision", choices=PRECISIONS, default=None, help="default: the model's entry in models.yaml"
+    )
     args = parser.parse_args()
 
     p_true_zeroshot.BATCH_SIZE = p_true_brainstorm.BATCH_SIZE = args.batch_size
     rows = load_data(args.run, args.n)[: args.questions]
-    model, tok = load_model(MODELS[args.run], model_kwargs={"dtype": torch.float32})
-    print(f"{args.run}: {len(rows)} questions, device {model.device}, torch threads {torch.get_num_threads()}")
+    precision = resolve_precision(args.run, args.precision)
+    model, tok = load_model(MODELS[args.run], model_kwargs={"dtype": getattr(torch, precision)})
+    print(
+        f"{args.run}: {len(rows)} questions, {precision}, device {model.device}, "
+        f"torch threads {torch.get_num_threads()}"
+    )
 
     # Warm-up so that one-time costs (first forward pass, allocations) are not timed.
     reflexive.p_true_details(model, tok, rows[0]["question"], rows[0]["greedy_answer"], mode="plain_ab")

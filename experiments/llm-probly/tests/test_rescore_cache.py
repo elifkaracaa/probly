@@ -210,3 +210,80 @@ def test_diff_report_compares_raw_with_processed():
     assert report["greedy_mean_token_entropy"]["max_abs_diff"] == pytest.approx(0.5)
     assert report["samples_ll_mean"]["n"] == 2
     assert report["samples_ll_mean"]["spearman"] == pytest.approx(1.0)
+
+
+def test_half_precision_gets_a_wider_tolerance(monkeypatch):
+    b = backend()
+    real = b.teacher_force
+    monkeypatch.setattr(
+        b, "teacher_force", lambda p, a, n=None: [([x + 2e-3 for x in lp], e) for lp, e in real(p, a, n)]
+    )
+    row = {"id": 0, "greedy_answer": ""}
+    float32 = rescore_cache.verify(b, [row], {0: PROMPT}, k=1, tolerance=rescore_cache.TOLERANCES["float32"])
+    float16 = rescore_cache.verify(b, [row], {0: PROMPT}, k=1, tolerance=rescore_cache.TOLERANCES["float16"])
+    assert float32["passed"] is False
+    assert float16["passed"] is True  # qwen7b in float16 on MPS: 2.3e-3
+
+
+def test_a_retokenized_answer_is_counted_not_failed(monkeypatch):
+    b = backend()
+    real = b.teacher_force
+    calls = []
+
+    def one_token_short(p, a, n=None):
+        calls.append(1)
+        out = real(p, a, n)
+        return [(lp[:-1], e[:-1]) if len(calls) == 1 and lp else (lp, e) for lp, e in out]
+
+    monkeypatch.setattr(b, "teacher_force", one_token_short)
+    rows = [{"id": i, "greedy_answer": ""} for i in range(3)]
+    check = rescore_cache.verify(b, rows, dict.fromkeys(range(3), PROMPT), k=3)
+    assert check["token_count_mismatch"] == 1
+    assert check["compared"] == 2
+    assert check["passed"] is True
+
+
+def test_verify_only_updates_the_report_and_the_record(tmp_path, monkeypatch):
+    path = write_v2_cache(tmp_path, monkeypatch, backend(), n=2)
+    rescore_cache.main(["--model", "qwen0.5b", "--n", "2", "--verify", "0"])
+    rows = path.read_text()
+    report_path = data.cache_path("qwen0.5b", 2, suffix=".rescore.json")
+    assert "logprob_agreement" not in json.loads(report_path.read_text())
+
+    rescore_cache.main(["--model", "qwen0.5b", "--n", "2", "--verify-only", "--verify", "2"])
+    assert path.read_text() == rows  # the cache is not touched
+    report = json.loads(report_path.read_text())
+    assert report["rows"] == 2  # the rest of the report is kept
+    assert report["logprob_agreement"]["precision"] == "float32"
+    assert load_records("qwen0.5b")["logprob_agreement"]["passed"] is report["logprob_agreement"]["passed"]
+
+
+def test_verify_only_needs_a_rescored_cache(tmp_path, monkeypatch):
+    write_v2_cache(tmp_path, monkeypatch, backend(), n=2)
+    with pytest.raises(SystemExit, match="needs a rescored cache"):
+        rescore_cache.main(["--model", "qwen0.5b", "--n", "2", "--verify-only"])
+
+
+def test_too_few_comparable_answers_fail_the_check(monkeypatch):
+    b = backend()
+    real = b.teacher_force
+    calls = []
+
+    def mostly_short(p, a, n=None):
+        calls.append(1)
+        out = real(p, a, n)
+        return [(lp[:-1], e[:-1]) if len(calls) <= 2 and lp else (lp, e) for lp, e in out]
+
+    monkeypatch.setattr(b, "teacher_force", mostly_short)
+    rows = [{"id": i, "greedy_answer": ""} for i in range(3)]
+    check = rescore_cache.verify(b, rows, dict.fromkeys(range(3), PROMPT), k=3)
+    assert check["compared"] == 1  # 1 of 3 comparable: less than half
+    assert check["passed"] is False
+
+
+def test_verify_only_refuses_zero_questions(tmp_path, monkeypatch):
+    write_v2_cache(tmp_path, monkeypatch, backend(), n=2)
+    rescore_cache.main(["--model", "qwen0.5b", "--n", "2", "--verify", "0"])
+    with pytest.raises(SystemExit, match="K > 0"):
+        rescore_cache.main(["--model", "qwen0.5b", "--n", "2", "--verify-only", "--verify", "0"])
+    assert "logprob_agreement" not in load_records("qwen0.5b")

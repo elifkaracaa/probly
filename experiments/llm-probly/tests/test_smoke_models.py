@@ -37,9 +37,10 @@ def redirected(tmp_path, monkeypatch):
 
 def test_candidates_are_the_hf_models_not_yet_benchmarked():
     names = smoke_models.candidates()
-    assert "qwen3-1.7b" in names
+    assert "llama3.2-3b" in names
     assert "olmo2-1b" in names
     assert "qwen0.5b" not in names  # benchmarked
+    assert "qwen3-1.7b" not in names  # benchmarked since the new-family runs
     assert "ollama-qwen0.5b" not in names  # not hf
 
 

@@ -11,8 +11,8 @@ the sampling settings in the model's own ``generation_config``, think blocks.
 Run from ``experiments/llm-probly``. Without ``--models`` every candidate is loaded in turn,
 Phi-4-mini included (about 15 GB in float32): on a machine with 16 GB or less, pass ``--models``
 and leave it out, since the system stops a process that runs out of memory before Python can
-record the error. Gemma's default bfloat16 is very slow on CPUs without bf16 support; pass
-``--precision float32`` there. ::
+record the error. On a CPU without bf16 support, run Gemma in float32 (its models.yaml default)
+rather than bfloat16, which is very slow there. ::
 
     uv run python -m scripts.smoke_models                      # every candidate
     uv run python -m scripts.smoke_models --models qwen3-1.7b olmo2-1b

@@ -192,7 +192,7 @@ def test_chat_returns_the_greedy_text():
 
 def test_unimplemented_backend_is_refused():
     with pytest.raises(ValueError, match="not implemented"):
-        load_backend(dataclasses.replace(SPEC, backend="openai_compat"))
+        load_backend(dataclasses.replace(SPEC, backend="jax"))
 
 
 def test_v3_rows_keep_the_v2_fields_and_the_baselines_read_them():
