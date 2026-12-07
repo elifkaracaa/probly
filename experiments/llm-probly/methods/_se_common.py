@@ -20,6 +20,12 @@ on the same data therefore does no NLI work (``nli_pairs_per_question`` is 0).
 ``seconds_per_question`` is the time of this run (CONTRACT.md: about 0 when the matrices come from
 the cache). So that the cost of the NLI step is not lost, every record also has
 ``nli_seconds_per_question``: what building the matrices it used took, measured now or stored in the cache.
+
+Log-prob source: SE weights the clusters by the sample likelihoods. Like the token baselines
+(methods/_cache_baselines.py), it reads the raw ones (``samples_ll_mean_raw``, from the model's own
+distribution; cache v3 and rescored caches) when every row has them, and the processed ones
+otherwise, never a mix within one file. The SE record stores which in ``logprob_source``. Discrete SE
+and the graph measures read no likelihoods, so their records have no such field.
 """
 
 from __future__ import annotations
@@ -43,6 +49,7 @@ from common.nli_matrix import (
 )
 from common.semantic_checks import check_matrix, check_semantic_model
 
+from methods._cache_baselines import PROCESSED, RAW, field
 from probly.representer.semantic_clustering.huggingface import HFEmbeddingSemanticClusterer, HFGreedySemanticClusterer
 
 if TYPE_CHECKING:
@@ -171,14 +178,27 @@ class MissingLikelihoodsError(ValueError):
     """A row has no usable sample likelihoods, so semantic entropy cannot be computed."""
 
 
-def sample_likelihoods(row: dict) -> list[float]:
+def sample_likelihood_source(rows: list[dict]) -> str:
+    """Return ``"raw"`` if every row has raw sample likelihoods, else ``"processed"``.
+
+    The same rule as ``methods._cache_baselines.logprob_source``, but on the field SE reads.
+    """
+    raw = bool(rows) and all(row.get(field("samples_ll_mean", RAW)) is not None for row in rows)
+    return RAW if raw else PROCESSED
+
+
+def sample_likelihoods(row: dict, source: str = PROCESSED) -> list[float]:
     """The mean token log-likelihood of every sample of a row.
+
+    Args:
+        row: A row of the data cache.
+        source: ``"raw"`` or ``"processed"`` (see :func:`sample_likelihood_source`).
 
     Raises:
         MissingLikelihoodsError: If they are missing (text-only caches store ``None``), have the
             wrong length, or are not finite.
     """
-    values = row.get("samples_ll_mean")
+    values = row.get(field("samples_ll_mean", source))
     if values is None:
         msg = "the row has no sample likelihoods (text-only cache)."
         raise MissingLikelihoodsError(msg)
@@ -189,23 +209,27 @@ def sample_likelihoods(row: dict) -> list[float]:
     return values
 
 
-def compute_se_and_dse(row: dict) -> tuple[float, float]:
+def compute_se_and_dse(row: dict, source: str = PROCESSED) -> tuple[float, float]:
     """Semantic entropy and discrete semantic entropy of one question.
 
     Raises:
         MissingLikelihoodsError: If the row has no usable likelihoods (see :func:`compute_dse`).
     """
-    return se_and_dse(get_matrix(row), sample_likelihoods(row))
+    return se_and_dse(get_matrix(row), sample_likelihoods(row, source))
 
 
-def compute_se(row: dict) -> float:
+def compute_se(row: dict, source: str = PROCESSED) -> float:
     """Semantic entropy of one question; it weights the clusters by the sample likelihoods.
+
+    Args:
+        row: A row of the data cache.
+        source: Which sample likelihoods to read, ``"raw"`` or ``"processed"``.
 
     Raises:
         MissingLikelihoodsError: If the row has no usable likelihoods, so the record marks the
             question ``failed`` (never NaN).
     """
-    return compute_se_and_dse(row)[0]
+    return compute_se_and_dse(row, source)[0]
 
 
 def compute_dse(row: dict) -> float:
@@ -217,8 +241,17 @@ def compute_dse(row: dict) -> float:
 
 
 def score_rows(rows: list[dict], name: str, which: int) -> dict:
-    """Score record for SE (``which=0``) or discrete SE (``which=1``), see CONTRACT.md."""
-    return score_rows_with(rows, name, compute_se if which == 0 else compute_dse)
+    """Score record for SE (``which=0``) or discrete SE (``which=1``), see CONTRACT.md.
+
+    SE reads the raw sample likelihoods when every row has them, else the processed ones, and
+    its record stores which in ``logprob_source``.
+    """
+    if which == 1:
+        return score_rows_with(rows, name, compute_dse)
+    source = sample_likelihood_source(rows)
+    record = score_rows_with(rows, name, lambda row: compute_se(row, source))
+    record["logprob_source"] = source
+    return record
 
 
 def score_rows_with(rows: list[dict], name: str, measure: Callable[[dict], float]) -> dict:
