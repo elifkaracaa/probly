@@ -3,13 +3,14 @@
     "n": 200,
     "accuracy": 0.19,
     "reference": "deberta-large",
+    "logprob_source": "raw",
     "setups": {
       "deberta-large": {
         "tag": "deberta-large",
         "source": "benchmark cache",
         "seconds_per_question": 0.6709764540195465,
         "auroc": {
-          "semantic_entropy": 0.7435022742040286,
+          "semantic_entropy": 0.7410656270305394,
           "discrete_semantic_entropy": 0.7508122157244965,
           "num_semantic_sets": 0.7585282651072125,
           "eig_val_laplacian": 0.7580409356725146,
@@ -17,8 +18,8 @@
           "eccentricity": 0.7534113060428849
         },
         "se_auroc_ci": [
-          0.6375883812775355,
-          0.8346329419468811
+          0.6362313960274772,
+          0.831103372718325
         ],
         "se_vs_reference": {
           "diff": 0.0,
@@ -36,7 +37,7 @@
         "source": "NLI setup study (checked against the benchmark)",
         "seconds_per_question": 0.21963521599769592,
         "auroc": {
-          "semantic_entropy": 0.7396036387264456,
+          "semantic_entropy": 0.736842105263158,
           "discrete_semantic_entropy": 0.7460201429499675,
           "num_semantic_sets": 0.753654970760234,
           "eig_val_laplacian": 0.7495938921377517,
@@ -44,15 +45,15 @@
           "eccentricity": 0.7290448343079923
         },
         "se_auroc_ci": [
-          0.631925942536118,
-          0.8326610090955706
+          0.6289895803331413,
+          0.8307462393245342
         ],
         "se_vs_reference": {
-          "diff": -0.003898635477582957,
-          "ci_low": -0.026958001964820514,
-          "ci_high": 0.019020308123249206
+          "diff": -0.0042235217673813885,
+          "ci_low": -0.02586640269075163,
+          "ci_high": 0.016657182414105076
         },
-        "spearman_se": 0.9672329404270789,
+        "spearman_se": 0.9678594070651014,
         "spearman_eigval": 0.973566067952608,
         "mean_ari": 0.792862795340562,
         "same_clusters": 0.605,
@@ -63,7 +64,7 @@
         "source": "benchmark cache",
         "seconds_per_question": 1.2312358486652375,
         "auroc": {
-          "semantic_entropy": 0.7487004548408058,
+          "semantic_entropy": 0.7446393762183237,
           "discrete_semantic_entropy": 0.75454840805718,
           "num_semantic_sets": 0.7661630929174789,
           "eig_val_laplacian": 0.7564165042235217,
@@ -71,15 +72,15 @@
           "eccentricity": 0.7442332683560753
         },
         "se_auroc_ci": [
-          0.6423936469619355,
-          0.8379024397912344
+          0.6332914195534485,
+          0.8355131766457399
         ],
         "se_vs_reference": {
-          "diff": 0.005198180636777239,
-          "ci_low": -0.011260692640692788,
-          "ci_high": 0.02178337447182373
+          "diff": 0.003573749187784303,
+          "ci_low": -0.012579615035537142,
+          "ci_high": 0.019688346568894163
         },
-        "spearman_se": 0.9741755976418652,
+        "spearman_se": 0.9725572509321837,
         "spearman_eigval": 0.9776196709260505,
         "mean_ari": 0.8411736706446837,
         "same_clusters": 0.665,
@@ -90,7 +91,7 @@
         "source": "benchmark cache",
         "seconds_per_question": 0.042110055685043335,
         "auroc": {
-          "semantic_entropy": 0.7448018193632228,
+          "semantic_entropy": 0.7426900584795322,
           "discrete_semantic_entropy": 0.7548732943469786,
           "num_semantic_sets": 0.7633203378817413,
           "eig_val_laplacian": 0.781595191682911,
@@ -98,15 +99,15 @@
           "eccentricity": 0.7620207927225471
         },
         "se_auroc_ci": [
-          0.6440018691196236,
-          0.8334682957542706
+          0.641432959717129,
+          0.8348011433756807
         ],
         "se_vs_reference": {
-          "diff": 0.001299545159194171,
-          "ci_low": -0.0764613565031708,
-          "ci_high": 0.08176132465020182
+          "diff": 0.0016244314489928247,
+          "ci_low": -0.07646692329626471,
+          "ci_high": 0.08165606740971891
         },
-        "spearman_se": 0.7187269862400979,
+        "spearman_se": 0.7089077822992084,
         "spearman_eigval": 0.44511996159428724,
         "mean_ari": 0.553610064120348,
         "same_clusters": 0.3,
@@ -117,7 +118,7 @@
         "source": "benchmark cache",
         "seconds_per_question": 0.05432609915733337,
         "auroc": {
-          "semantic_entropy": 0.7422027290448343,
+          "semantic_entropy": 0.7363547758284601,
           "discrete_semantic_entropy": 0.7460201429499674,
           "num_semantic_sets": 0.7518680961663418,
           "eig_val_laplacian": 0.781595191682911,
@@ -125,15 +126,15 @@
           "eccentricity": 0.7620207927225471
         },
         "se_auroc_ci": [
-          0.6483734253551326,
-          0.827817093086554
+          0.6398792282203298,
+          0.8231569220145557
         ],
         "se_vs_reference": {
-          "diff": -0.001299545159194282,
-          "ci_low": -0.10399529400788876,
-          "ci_high": 0.09546097402597406
+          "diff": -0.004710851202079258,
+          "ci_low": -0.10737697396579861,
+          "ci_high": 0.09313944940476186
         },
-        "spearman_se": 0.5147361904633714,
+        "spearman_se": 0.5009890489149471,
         "spearman_eigval": 0.44511996159428724,
         "mean_ari": 0.3975907984035906,
         "same_clusters": 0.19,
@@ -145,13 +146,14 @@
     "n": 200,
     "accuracy": 0.375,
     "reference": "deberta-large",
+    "logprob_source": "raw",
     "setups": {
       "deberta-large": {
         "tag": "deberta-large",
         "source": "benchmark cache",
         "seconds_per_question": 0.4289894151687622,
         "auroc": {
-          "semantic_entropy": 0.7763733333333334,
+          "semantic_entropy": 0.7802133333333334,
           "discrete_semantic_entropy": 0.7786133333333335,
           "num_semantic_sets": 0.7754133333333334,
           "eig_val_laplacian": 0.7837866666666666,
@@ -159,8 +161,8 @@
           "eccentricity": 0.7460266666666666
         },
         "se_auroc_ci": [
-          0.7130018783276968,
-          0.8272388006602914
+          0.7194188722669737,
+          0.8313296977322338
         ],
         "se_vs_reference": {
           "diff": 0.0,
@@ -178,7 +180,7 @@
         "source": "NLI setup study (checked against the benchmark)",
         "seconds_per_question": 0.07396259903907776,
         "auroc": {
-          "semantic_entropy": 0.7814399999999999,
+          "semantic_entropy": 0.7846399999999998,
           "discrete_semantic_entropy": 0.78304,
           "num_semantic_sets": 0.7773333333333333,
           "eig_val_laplacian": 0.7821866666666667,
@@ -186,15 +188,15 @@
           "eccentricity": 0.7522666666666666
         },
         "se_auroc_ci": [
-          0.7155722981960035,
-          0.8366219998674775
+          0.7204012106594151,
+          0.8391391338847074
         ],
         "se_vs_reference": {
-          "diff": 0.005066666666666553,
-          "ci_low": -0.017898057227325487,
-          "ci_high": 0.029764089983022077
+          "diff": 0.004426666666666357,
+          "ci_low": -0.018773976505455585,
+          "ci_high": 0.02967478354978366
         },
-        "spearman_se": 0.9590260897235857,
+        "spearman_se": 0.9561628284094628,
         "spearman_eigval": 0.98437020685341,
         "mean_ari": 0.8970916187437732,
         "same_clusters": 0.815,
@@ -205,7 +207,7 @@
         "source": "benchmark cache",
         "seconds_per_question": 0.30335856474936007,
         "auroc": {
-          "semantic_entropy": 0.7685333333333335,
+          "semantic_entropy": 0.7720533333333334,
           "discrete_semantic_entropy": 0.77312,
           "num_semantic_sets": 0.7691733333333334,
           "eig_val_laplacian": 0.7767466666666667,
@@ -213,15 +215,15 @@
           "eccentricity": 0.7525866666666667
         },
         "se_auroc_ci": [
-          0.704473979648594,
-          0.8224593550237443
+          0.7104723274949616,
+          0.8259122124689294
         ],
         "se_vs_reference": {
-          "diff": -0.007839999999999847,
-          "ci_low": -0.025681013862889825,
-          "ci_high": 0.00973670595915859
+          "diff": -0.008160000000000056,
+          "ci_low": -0.02556672451589344,
+          "ci_high": 0.009932377049180466
         },
-        "spearman_se": 0.9753756146409451,
+        "spearman_se": 0.9764225336511603,
         "spearman_eigval": 0.988645317678478,
         "mean_ari": 0.9267088848159291,
         "same_clusters": 0.835,
@@ -232,7 +234,7 @@
         "source": "benchmark cache",
         "seconds_per_question": 0.03155490279197693,
         "auroc": {
-          "semantic_entropy": 0.74432,
+          "semantic_entropy": 0.7479466666666666,
           "discrete_semantic_entropy": 0.7487999999999999,
           "num_semantic_sets": 0.7476799999999999,
           "eig_val_laplacian": 0.7587733333333334,
@@ -240,15 +242,15 @@
           "eccentricity": 0.7418133333333333
         },
         "se_auroc_ci": [
-          0.6743482973096279,
-          0.8087383090789034
+          0.678610962962963,
+          0.8096122765768803
         ],
         "se_vs_reference": {
-          "diff": -0.03205333333333338,
-          "ci_low": -0.07268241839991542,
-          "ci_high": 0.007583400206351119
+          "diff": -0.03226666666666678,
+          "ci_low": -0.07324791126020642,
+          "ci_high": 0.008658937880741489
         },
-        "spearman_se": 0.8335421529717711,
+        "spearman_se": 0.8302999192186352,
         "spearman_eigval": 0.820792813412003,
         "mean_ari": 0.7168968579423685,
         "same_clusters": 0.53,
@@ -259,7 +261,7 @@
         "source": "benchmark cache",
         "seconds_per_question": 0.015376474484801292,
         "auroc": {
-          "semantic_entropy": 0.7496533333333332,
+          "semantic_entropy": 0.7500799999999997,
           "discrete_semantic_entropy": 0.7521066666666667,
           "num_semantic_sets": 0.7532799999999998,
           "eig_val_laplacian": 0.75968,
@@ -267,15 +269,15 @@
           "eccentricity": 0.7428266666666667
         },
         "se_auroc_ci": [
-          0.6810108375175496,
-          0.8114437069587634
+          0.6819184351202676,
+          0.8115853797741153
         ],
         "se_vs_reference": {
-          "diff": -0.026720000000000188,
-          "ci_low": -0.07270507812500011,
-          "ci_high": 0.02003323485061673
+          "diff": -0.03013333333333368,
+          "ci_low": -0.07668353865863621,
+          "ci_high": 0.01623646562158802
         },
-        "spearman_se": 0.7668254543628159,
+        "spearman_se": 0.7607952353610495,
         "spearman_eigval": 0.8209806740329497,
         "mean_ari": 0.6803986833082764,
         "same_clusters": 0.505,

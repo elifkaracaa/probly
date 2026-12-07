@@ -52,6 +52,7 @@ from common.nli_matrix import (
 )
 from common.semantic_scores import cluster_ids, scores_from_matrix
 from methods import _se_common
+from methods._cache_baselines import field
 import numpy as np
 from scipy.stats import spearmanr
 from sklearn.metrics import adjusted_rand_score
@@ -179,9 +180,14 @@ class SetupResult:
 def score_setup(
     rows: list[dict], matrices: list[torch.Tensor], settings: NliSettings
 ) -> tuple[dict[str, np.ndarray], list[list[int]]]:
-    """Every semantic score (one array per score) and the sample clusters of every question."""
+    """Every semantic score (one array per score) and the sample clusters of every question.
+
+    SE reads the same sample likelihoods as the benchmark plugin: raw when every row has them,
+    else processed (``_se_common.sample_likelihood_source``).
+    """
+    key = field("samples_ll_mean", _se_common.sample_likelihood_source(rows))
     scores = [
-        scores_from_matrix(m, row["samples"], row.get("samples_ll_mean"), settings=settings)
+        scores_from_matrix(m, row["samples"], row.get(key), settings=settings)
         for m, row in zip(matrices, rows, strict=True)
     ]
     arrays = {name: np.array([s[name] for s in scores], dtype=float) for name in SCORES}
@@ -219,7 +225,13 @@ def compare_model(model: str, n: int) -> dict:
             "same_clusters": float(np.mean([a == b for a, b in pairs])),
             "mean_clusters": float(np.mean([len(set(c)) for c in res.clusters])),
         }
-    return {"n": len(rows), "accuracy": float(correct.mean()), "reference": REFERENCE, "setups": report}
+    return {
+        "n": len(rows),
+        "accuracy": float(correct.mean()),
+        "reference": REFERENCE,
+        "logprob_source": _se_common.sample_likelihood_source(rows),
+        "setups": report,
+    }
 
 
 def verdict(low: float, high: float) -> str:

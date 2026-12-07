@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from common.nli_matrix import NLI_MODELS, NliSettings, matrix_fingerprint, save_nli_cache
 import numpy as np
 import pytest
@@ -71,6 +73,18 @@ def test_the_table_has_one_row_per_setup_and_marks_the_reference():
     assert "| reference |" in text
     assert "| other |" in text
     assert "+0.000 [-0.010, +0.020] tie" in text
+
+
+def test_score_setup_reads_the_raw_likelihoods_like_the_plugin():
+    matrix = torch.zeros(3, 3, 3)
+    matrix[..., 0] = 1.0  # contradiction everywhere: every sample is its own cluster
+    for i in range(3):
+        matrix[i, i] = torch.tensor([0.0, 0.0, 1.0])
+    row = {**ROWS[1], "samples_ll_mean": [-0.1, -0.1], "samples_ll_mean_raw": [-0.1, -3.0]}
+    raw = compare.score_setup([row], [matrix], NliSettings())[0]["semantic_entropy"][0]
+    processed = compare.score_setup([{**row, "samples_ll_mean_raw": None}], [matrix], NliSettings())[0]
+    assert processed["semantic_entropy"][0] == pytest.approx(math.log(2))  # equal weights
+    assert raw < processed["semantic_entropy"][0]  # the raw weights favour one cluster
 
 
 def test_score_setup_gives_every_score_and_the_clusters():
