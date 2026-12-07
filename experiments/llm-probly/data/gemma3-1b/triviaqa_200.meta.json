@@ -1,0 +1,40 @@
+{
+  "settings": {
+    "cache_version": 3,
+    "model": "google/gemma-3-1b-it",
+    "dataset": "triviaqa",
+    "n": 200,
+    "seed": 42,
+    "precision": "float32",
+    "instruction": "Answer the following question with as few words as possible.",
+    "backend": "hf",
+    "model_registry_entry": "gemma3-1b",
+    "generation_params": {
+      "temperature": 0.7,
+      "top_p": 1.0,
+      "top_k": 0,
+      "repetition_penalty": 1.0,
+      "max_new_tokens": 32,
+      "num_samples": 10
+    },
+    "ignored_generation_params": [],
+    "logprob_source": "raw_and_processed",
+    "stop": "first newline or EOS; only tokens before the stop are scored"
+  },
+  "environment": {
+    "device": "cpu",
+    "torch": "2.10.0+cu128",
+    "transformers": "5.7.0",
+    "python": "3.13.18",
+    "machine": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "model_generation_config": {
+      "top_p": 0.95,
+      "top_k": 64,
+      "repetition_penalty": null,
+      "do_sample": true
+    }
+  },
+  "started": "2026-12-06T15:01:31+00:00",
+  "finished": "2026-12-06T15:20:32+00:00",
+  "seconds_per_question_last_run": 5.71
+}
