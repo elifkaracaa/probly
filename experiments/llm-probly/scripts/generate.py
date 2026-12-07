@@ -42,6 +42,7 @@ import time
 from typing import TYPE_CHECKING
 
 from common.backends import generation_params, ignored_params, load_backend
+from common.capabilities import Signal
 from common.data import (
     DATASETS,
     DEFAULT_SEED,
@@ -52,7 +53,7 @@ from common.data import (
     load_jsonl,
     load_questions,
 )
-from common.models import get_model, hf_ids
+from common.models import get_model, model_ids, model_signals
 import torch
 import transformers
 from transformers import set_seed
@@ -62,7 +63,7 @@ if TYPE_CHECKING:
 
     from common.backends import Generation, GenerationParams
 
-MODELS = hf_ids(None)  # short name -> Hugging Face id of every hf model in configs/registry/models.yaml
+MODELS = model_ids()  # short name -> id of every model in configs/registry/models.yaml (hf_id or model_id)
 PRECISIONS = {"float32": torch.float32, "float16": torch.float16, "bfloat16": torch.bfloat16}
 
 CACHE_VERSION = 3
@@ -143,13 +144,45 @@ def settings(args: argparse.Namespace) -> dict:
         "model_registry_entry": args.model,
         "generation_params": run_params(args).as_dict(),
         "ignored_generation_params": sorted(ignored_params(get_model(args.model).backend)),
-        "logprob_source": "raw_and_processed",
+        "logprob_source": "raw_and_processed" if has_logprobs(args.model) else "none",
         "stop": "first newline or EOS; only tokens before the stop are scored",
     }
 
 
-def cache_fields(greedy: Generation, samples: list[Generation]) -> dict:
-    """The answer fields of one cache row: the v2 fields (processed values) plus the raw ones."""
+LOGPROB_FIELDS = (
+    "greedy_ll_sum",
+    "greedy_ll_mean",
+    "greedy_token_logprobs",
+    "greedy_token_entropies",
+    "samples_ll_mean",
+    "samples_ll_sum",
+    "greedy_ll_sum_raw",
+    "greedy_ll_mean_raw",
+    "greedy_token_logprobs_raw",
+    "greedy_token_entropies_raw",
+    "samples_ll_mean_raw",
+    "samples_ll_sum_raw",
+)
+"""Fields of a cache row that need token log-probs; null for a backend without them."""
+
+
+def has_logprobs(model: str) -> bool:
+    """True if the model's backend returns token log-probs (``TOKEN_LOGPROBS`` in its signals)."""
+    return Signal.TOKEN_LOGPROBS in model_signals(get_model(model))
+
+
+def cache_fields(greedy: Generation, samples: list[Generation], *, logprobs: bool = True) -> dict:
+    """The answer fields of one cache row: the v2 fields (processed values) plus the raw ones.
+
+    With ``logprobs=False`` (a text-only backend) every log-prob field is null: the generation
+    carries no token statistics, and 0.0 would read as a certain answer.
+    """
+    if not logprobs:
+        return {
+            "greedy_answer": greedy.text,
+            "samples": [s.text for s in samples],
+            **dict.fromkeys(LOGPROB_FIELDS),
+        }
     return {
         "greedy_answer": greedy.text,
         "greedy_ll_sum": greedy.ll_sum,
@@ -225,6 +258,7 @@ def main() -> None:
     print(f"{model_name} on {args.dataset}: {len(questions)} questions, {len(done)} already done", flush=True)
 
     params = run_params(args)
+    logprobs = has_logprobs(args.model)
     backend = load_backend(args.model, device=args.device, precision=args.precision)
     native = getattr(getattr(backend, "model", None), "generation_config", None)  # HF backend only
     environment = {
@@ -256,7 +290,7 @@ def main() -> None:
             "dataset": args.dataset,
             "question": q["question"],
             "aliases": q["aliases"],
-            **cache_fields(greedy, samples),
+            **cache_fields(greedy, samples, logprobs=logprobs),
             "model": model_name,
         }
         with partial_path.open("a", encoding="utf-8") as f:

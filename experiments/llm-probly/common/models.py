@@ -141,6 +141,12 @@ def model_signals(spec: ModelSpec) -> frozenset[Signal]:
     return spec.signals if spec.signals is not None else BACKEND_SIGNALS[spec.backend]
 
 
+def model_ids(status: str | None = None) -> dict[str, str]:
+    """Short name -> the id each model's backend uses to find it (``hf_id`` or ``model_id``), any backend."""
+    specs = [get_model(name) for name in model_names(status)]
+    return {s.name: getattr(s, _BACKEND_ID[s.backend]) for s in specs if getattr(s, _BACKEND_ID[s.backend], None)}
+
+
 def hf_ids(status: str | None = "benchmarked") -> dict[str, str]:
     """Short name -> Hugging Face id of the hf-backend models (benchmarked ones by default)."""
     specs = [get_model(name) for name in model_names(status)]
