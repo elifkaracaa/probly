@@ -342,7 +342,9 @@ records. Cells: pass/fail, then the values.
 | p_true_empirical | parse rate | **fail** 0.93 | pass 1.00 | **fail** 0.43 | **fail** 0.03 | pass 0.995 |
 | verbalized_2s | parse rate | pass 1.00 | pass 1.00 | pass 1.00 | pass 1.00 | pass 1.00 |
 
-Qwen2.5-3B/7B and Phi-4-mini are not checked yet (they do not fit next to the system on a 16 GB Mac).
+Qwen2.5-3B/7B (rerun by Sude, 200 questions; 3B float32, 7B float16 on MPS): `p_true_empirical` parse rate
+pass 0.998 / **fail** 0.831, `verbalized_2s` pass 1.00 / 1.00. The sanity of the log-prob p(True) is not run on
+3B/7B, and Phi-4-mini is not checked yet (they do not fit next to the system on a 16 GB Mac).
 
 Cause of each failure:
 
@@ -354,7 +356,9 @@ Cause of each failure:
   tokens the models restate the prompt ("The possible answer" 63 / 69 of 200 replies, "The correct
   answer" 25 / 41, Llama also "To determine the", "Let's analyze") and never reach an option.
   Readable replies are read correctly ("(B) False", "**(B)", "(False)"). Gemma answers "(A)" / "(B)"
-  directly and passes; so does Qwen2.5-1.5B.
+  directly and passes; so does Qwen2.5-1.5B. Qwen2.5-7B shows the same pattern (0.831: "The possible
+  answer" 261 of 2000 replies, "To determine if" 30, 13 questions without a readable reply, as with the
+  old code), while 3B answers with the option (0.998).
 - **Empirical p(True) on Qwen2.5-0.5B (0.93).** About 7 % of its replies are neither an option nor
   True/False; the 200-question score is also seed-sensitive (known limitations).
 - **verbalized_2s** passes the parse check everywhere, but its sanity AUROC is about 0.5 on every
