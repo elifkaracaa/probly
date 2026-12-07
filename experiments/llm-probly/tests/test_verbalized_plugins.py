@@ -165,7 +165,7 @@ def test_empirical_p_true_is_the_share_of_true_judgments():
     assert result["probability"] is True
     assert result["model_calls_per_question"] == 10
     assert result["implementation"] == "common.self_eval.sampled_judgments (backend)"
-    assert result["seed"] == 42
+    assert "seed" not in result  # torch's seed does not reach a backend without a local model
     settings = result["call_settings"]["generation_params"]
     assert (settings["temperature"], settings["top_k"], settings["max_new_tokens"], settings["num_samples"]) == (
         1.0,
@@ -208,3 +208,4 @@ def test_empirical_stores_where_a_local_model_ran():
     result = p_true_empirical.score(make_rows(1), model=cast("PreTrainedModel", backend))
     assert result["device"] == "cpu"
     assert result["dtype"] == "float32"
+    assert result["seed"] == 42

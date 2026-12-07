@@ -16,6 +16,7 @@ from common.sample_count import (
     subset_scores,
     tied,
 )
+from methods._cache_baselines import PROCESSED, field
 from methods.lexical_similarity import lexical_uncertainty
 import numpy as np
 import pytest
@@ -134,6 +135,9 @@ def test_all_ten_samples_reproduce_the_stored_results(model):
     """Equivalence: K = 10 from the NLI cache gives the stored SE, discrete SE and lexical scores."""
     rows, matrices, _ = load_model(model, "triviaqa", 200, NliSettings())
     results = ROOT / f"results/{model}/triviaqa_200"
+    source = json.loads((results / "semantic_entropy.json").read_text()).get("logprob_source", PROCESSED)
+    key = field("samples_ll_mean", source)  # the likelihoods the stored SE was made with
+    rows = [{**row, "samples_ll_mean": row[key]} for row in rows]
 
     values, used = early_stop_scores(matrices, rows, check_at=10)
 

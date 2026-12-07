@@ -31,7 +31,7 @@ NAME = "p_true_empirical"
 IMPLEMENTATION = "common.self_eval.sampled_judgments (backend)"
 """Where the judgments come from, stored in every record."""
 N_SAMPLES = N_JUDGMENTS
-SEED = 42  # question i is sampled with seed SEED + i
+SEED: int = 42  # question i is sampled with seed SEED + i
 
 
 def score(
@@ -70,11 +70,11 @@ def score(
         "model_calls_per_question": N_SAMPLES,
         # Provenance: scores of earlier implementations are not reproducible with this one.
         "implementation": IMPLEMENTATION,
-        "seed": SEED,
         "call_settings": call_settings(backend, judgment_params(backend.spec).with_overrides(num_samples=N_SAMPLES)),
     }
     local = getattr(backend, "model", None)  # a local model: where it ran (provenance)
     if local is not None:
+        record["seed"] = SEED  # torch's seed reaches only a local model; a text-only backend ignores it
         record["device"] = str(local.device)
         record["dtype"] = str(local.dtype).removeprefix("torch.")
     return record
