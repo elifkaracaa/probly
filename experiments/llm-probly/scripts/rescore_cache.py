@@ -22,7 +22,8 @@ What it writes:
   again, their raw log-probs from generation are compared with teacher forcing of the same
   text, and the largest difference is recorded as ``logprob_agreement`` in
   ``results/validation/<model>.json`` (passes at most ``TOLERANCES[precision]``: 1e-4 in float32,
-  1e-2 in float16 and bfloat16). ``--verify-only`` runs just this check on a cache that is already
+  1e-2 in float16, 1e-1 in bfloat16 (not measured yet), with at least half of the answers comparable).
+  ``--verify-only`` runs just this check on a cache that is already
   rescored and updates the report and the record, without touching the cache.
 
 The script refuses a cache whose generation settings differ from the model's entry in
@@ -51,13 +52,14 @@ import transformers
 if TYPE_CHECKING:
     from pathlib import Path
 
-TOLERANCES = {"float32": 1e-4, "float16": 1e-2, "bfloat16": 1e-2}
+TOLERANCES = {"float32": 1e-4, "float16": 1e-2, "bfloat16": 1e-1}
 """Largest raw log-prob difference between generation and teacher forcing that counts as agreement.
 
 Generation computes each step with a KV cache, teacher forcing the whole answer in one forward
-pass; the sums run in another order. In float32 that moves log-probs by about 1e-5. float16 and
-bfloat16 keep 11 and 8 significant bits, so logits of size 10 to 30 already carry rounding errors of
-about 1e-2 (qwen7b in float16 on MPS: 2.3e-3).
+pass; the sums run in another order. In float32 that moves log-probs by about 1e-5. float16 keeps
+11 significant bits, so logits of size 10 to 30 carry rounding errors of about 1e-2 (qwen7b in float16
+on MPS: 2.3e-3). bfloat16 keeps 8, which gives about 1e-1 by the same reasoning; no bfloat16 run has
+been checked yet, so that value is an estimate.
 """
 LOGPROB_SOURCE = "processed_generated_raw_teacher_forced"
 """``logprob_source`` of a rescored cache: v2 fields from generation, raw fields from teacher forcing."""
@@ -229,6 +231,8 @@ def verify(
     in a generated v3 cache. An answer whose text re-tokenizes into another number of tokens
     (generated ``Gerald`` as one token, the text gives ``G`` + ``erald``) cannot be compared token
     by token; it is counted, not failed, as the report counts the same cases over the whole cache.
+    The check needs at least half of the answers to be comparable, so a few comparisons cannot
+    stand for the whole run.
     Also counts how many regenerated answers equal the stored ones.
     """
     params = generation_params(backend.spec)
@@ -251,7 +255,7 @@ def verify(
         "same_greedy_text_as_cache": same_text,
         "max_abs_diff": max_diff,
         "tolerance": tolerance,
-        "passed": compared > 0 and max_diff <= tolerance,
+        "passed": compared > 0 and 2 * compared >= min(k, len(rows)) and max_diff <= tolerance,
     }
 
 
@@ -312,6 +316,9 @@ def verify_and_record(
     args: argparse.Namespace, backend: HFBackend, rows: list[dict], prompts: dict[int, str], report_path: Path
 ) -> None:
     """``--verify-only``: the agreement check alone, written into the existing report."""
+    if args.verify <= 0:
+        msg = "--verify-only needs --verify K with K > 0 (the number of questions to check)."
+        raise SystemExit(msg)
     if not all(r.get("greedy_token_logprobs_raw") is not None for r in rows):
         msg = "--verify-only needs a rescored cache; run without it first."
         raise SystemExit(msg)
