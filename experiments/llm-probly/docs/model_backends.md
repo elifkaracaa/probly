@@ -188,8 +188,11 @@ not change.
   token count mismatches.
 - `--verify K` (default 5) generates the greedy answer of the first K questions again and compares
   its raw log-probs from generation with teacher forcing of the same text. The largest difference is
-  recorded as `logprob_agreement` in `results/validation/<model>.json` (`common.support`, passes at
-  most 1e-4).
+  recorded as `logprob_agreement` in `results/validation/<model>.json` (`common.support`). It passes
+  at most `TOLERANCES[precision]`: 1e-4 in float32 (observed 1e-5), 1e-2 in float16 and bfloat16,
+  whose rounding alone moves logits by about that much (qwen7b, float16 on MPS: 2.3e-3). An answer
+  that re-tokenizes into another token count is counted, not failed. `--verify-only` reruns just
+  this check on a rescored cache and updates the report and the record.
 
 ## Reproducing v2 caches
 
