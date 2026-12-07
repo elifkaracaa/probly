@@ -142,3 +142,46 @@ def test_an_empty_sample_and_a_retokenized_answer_are_quirks_not_failures():
     quirks = " | ".join(summary["quirks"])
     assert "1/2 empty answers" in quirks
     assert "re-tokenizes" in quirks
+
+
+def test_a_date_in_the_prompt_is_a_quirk():
+    template = {
+        "chat_template": True,
+        "bos_count": 1,
+        "bos_count_with_special_tokens": 1,
+        "system_role": True,
+        "think_in_prompt": False,
+        "date_in_prompt": True,
+        "pad_is_eos": False,
+        "native_generation": {},
+    }
+    greedy = {"text": "Canada.", "tokens": 2, "hit_limit": False, "finite": True, "think": False}
+    question = {"greedy": greedy, "samples": [], "correct": True, "seconds": 1.0}
+    question["teacher_forcing"] = {"same_token_count": True, "max_abs_diff": 0.0}
+    quirks = " | ".join(smoke_models.summarize([question], template)["quirks"])
+    assert "date in the prompt" in quirks
+
+
+def test_llama_prompts_have_a_fixed_date():
+    for name in ("llama3.2-1b", "llama3.2-3b"):
+        assert get_model(name).chat_template_kwargs["date_string"] == "26 Jul 2024"
+
+
+def test_samples_are_seeded_per_question(redirected, monkeypatch):
+    monkeypatch.setattr(smoke_models, "load_backend", tiny_backend)
+    smoke_models.main(["--models", "qwen3-1.7b", "--samples", "3"])
+    first = json.loads((redirected / "smoke" / "qwen3-1.7b.json").read_text())["questions"]
+    smoke_models.main(["--models", "qwen3-1.7b", "--samples", "3"])
+    second = json.loads((redirected / "smoke" / "qwen3-1.7b.json").read_text())["questions"]
+    assert [[s["text"] for s in q["samples"]] for q in first] == [[s["text"] for s in q["samples"]] for q in second]
+
+
+def test_the_summary_uses_the_current_quirk_wording(redirected, monkeypatch):
+    monkeypatch.setattr(smoke_models, "load_backend", tiny_backend)
+    smoke_models.main(["--models", "qwen3-1.7b", "--samples", "0"])
+    path = redirected / "smoke" / "qwen3-1.7b.json"
+    record = json.loads(path.read_text())
+    record["summary"]["quirks"] = ["an old wording"]
+    path.write_text(json.dumps(record))
+    smoke_models.write_summary()
+    assert "an old wording" not in (redirected / "smoke" / "summary.md").read_text()

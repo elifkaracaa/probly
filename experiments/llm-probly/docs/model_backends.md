@@ -174,20 +174,28 @@ overrides, which `cache_tag` keeps apart from the default cache.
 ## Family quirks
 
 From `scripts/smoke_models.py`: 5 TriviaQA questions per model, a greedy answer and 3 samples each,
-CPU, float32 (`results/smoke/<model>.json`, table in `results/smoke/summary.md`). A model passes
+CPU, float32 (`results/smoke/<model>.json`, table in `results/smoke/summary.md`; Qwen3 and OLMo-2 on a
+16 GB Windows laptop, Gemma, Llama and Phi on a 62 GB Linux CPU node with gated access). A model passes
 when every greedy answer has text and every raw and processed value is finite; everything else is
 reported as a quirk. Run it again for a model with
 `uv run python -m scripts.smoke_models --models <name>`; the summary is rebuilt from all JSON files,
-so runs on different machines add up.
+so runs on different machines add up. All five candidates pass, and teacher forcing agrees with
+generation within 1.4e-5 on every one except OLMo-2 (see its row).
 
-| Model | Smoke | Prompt end (chat template) | BOS | Own sampling settings (ignored since G2) | Notes |
-|---|---|---|---|---|---|
-| qwen3-1.7b | passed: 20/20 answers, 0 at the token limit, teacher forcing agrees (8e-6) | `<\|im_start\|>assistant\n<think>\n\n</think>\n\n` | none | temperature 0.6, top_p 0.95, top_k 20 | `enable_thinking: false` works: the template writes an empty think block and no answer contains one. Short answers (2.2 tokens). |
-| olmo2-1b | passed: 20/20 answers, 0 at the token limit | `<\|assistant\|>\n` | `<\|endoftext\|>`, written by the template (also the EOS id) | none | Very short answers (1.8 tokens), sometimes cut by the model's own EOS ("Fort", "John F."); one sample in an earlier run was empty (EOS as first token). Numbers re-tokenize differently: generated `183`+`0`, the text gives `18`+`30` with the same count, so teacher forcing of stored texts is not exact for this tokenizer (new caches take raw values from generation, so they are not affected). |
-| llama3.2-1b / 3b | not run | | | | gated, access pending |
-| gemma3-1b | not run | | | | gated; needs a Hugging Face token with accepted access. bfloat16 |
-| phi4-mini | not run | | | | 3.8B: about 15 GB in float32, does not fit a 16 GB machine; run on the 24 GB Mac |
-| ollama-qwen0.5b | not applicable | | | | `openai_compat`, text only |
+| Model | Prompt end (chat template) | BOS | Own sampling settings (ignored by the backend) | Notes |
+|---|---|---|---|---|
+| qwen3-1.7b | `<\|im_start\|>assistant\n<think>\n\n</think>\n\n` | none | temperature 0.6, top_p 0.95, top_k 20 | `enable_thinking: false` works: the template writes an empty think block and no answer contains one. Short answers (2.2 tokens). |
+| olmo2-1b | `<\|assistant\|>\n` | `<\|endoftext\|>`, written by the template (also the EOS id) | none | Very short answers (1.8 tokens), sometimes cut by the model's own EOS ("Fort", "John F."); one sample in an earlier run was empty (EOS as first token). Numbers re-tokenize differently: generated `183`+`0`, the text gives `18`+`30` with the same count, so teacher forcing of stored texts is not exact for this tokenizer (new caches take raw values from generation, so they are not affected). |
+| llama3.2-1b / 3b | `<\|start_header_id\|>assistant<\|end_header_id\|>\n\n` | `<\|begin_of_text\|>` from the template; without G3 it would be doubled | temperature 0.6, top_p 0.9 | **Today's date in the prompt**: the template writes `Today Date: <date>` into a default system message, so caches depended on the day they were made (same question and answer "Canada.": `ll_mean` -0.218 on 4 Dec, -0.071 on 5 Dec). Fixed with `date_string: 26 Jul 2024` in `chat_template_kwargs` (the template's own fallback). No pad token: EOS is used as pad. Often full sentences, once a leading "- ". |
+| gemma3-1b | `<start_of_turn>model\n` | `<bos>` from the template; without G3 it would be doubled | top_p 0.95, top_k 64 | bfloat16 (models.yaml default) is very slow on CPUs without bf16: pass `--precision float32` there. Once "Here's a concise answer:" and the newline stop cut the real answer off. Samples very repetitive. 262k vocabulary: the v3 logits (`output_logits`) need much more memory than for the other families. |
+| phi4-mini | `<\|assistant\|>` | none | none | Loads without `trust_remote_code` (a harmless `rope_parameters` warning). About 15 GB in float32: too much for a 16 GB machine, fine on the 24 GB Mac or a CPU node. No pad token: EOS is used as pad. |
+| ollama-qwen0.5b | | | | not applicable: `openai_compat`, text only |
 
-Both tested models stop at the first newline token (about 2,180 vocabulary entries contain one) and
-neither needed a `models.yaml` override beyond Qwen3's `enable_thinking: false`.
+Every family stops at the first newline token (about 2,200 vocabulary entries contain one; Gemma 34).
+Two need a `models.yaml` override: Qwen3 (`enable_thinking: false`) and Llama 3.2 (`date_string`).
+Llama caches made before the fix (4 and 5 Dec) carry the date of their day and should be generated
+again for reproducible numbers.
+
+The sampling settings in the models' own `generation_config` are ignored by the backend (G2). The
+self-evaluation plugins that still go through the library's `HFTextGenerationSampler` read them
+until they move to the backend.

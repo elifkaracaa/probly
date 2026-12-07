@@ -8,7 +8,11 @@ forcing that disagrees with generation are reported as quirks. It also records w
 differs between families (the "quirks"): chat template, BOS handling, system role, pad token,
 the sampling settings in the model's own ``generation_config``, think blocks.
 
-Run from ``experiments/llm-probly``, one model at a time if memory is short::
+Run from ``experiments/llm-probly``. Without ``--models`` every candidate is loaded in turn,
+Phi-4-mini included (about 15 GB in float32): on a machine with 16 GB or less, pass ``--models``
+and leave it out, since the system stops a process that runs out of memory before Python can
+record the error. Gemma's default bfloat16 is very slow on CPUs without bf16 support; pass
+``--precision float32`` there. ::
 
     uv run python -m scripts.smoke_models                      # every candidate
     uv run python -m scripts.smoke_models --models qwen3-1.7b olmo2-1b
@@ -23,7 +27,7 @@ with its error and the script goes on with the next one.
 from __future__ import annotations
 
 import argparse
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 import gc
 import json
 import math
@@ -35,7 +39,7 @@ from common import io
 from common.backends import generation_params, load_backend
 from common.backends.hf import HFBackend, encode, render_prompt
 from common.correctness import is_correct
-from common.data import load_questions
+from common.data import DEFAULT_SEED, load_questions
 from common.models import load_models
 from scripts.generate import build_prompt
 import torch
@@ -48,6 +52,8 @@ if TYPE_CHECKING:
 
 TOLERANCE = 1e-4
 """Largest raw log-prob difference between generation and teacher forcing that counts as agreement."""
+DATES = (datetime.now(UTC), datetime.now(UTC) - timedelta(days=1))
+"""Today and yesterday (UTC): a template that writes the local date into the prompt matches one of them."""
 NATIVE_KEYS = ("do_sample", "temperature", "top_p", "top_k", "repetition_penalty")
 """Sampling settings of a model's own generation_config (what cache v2 used without G2)."""
 
@@ -95,6 +101,7 @@ def template_quirks(backend: HFBackend) -> dict[str, Any]:
         "bos_count_with_special_tokens": v2_ids.count(bos) if bos is not None else 0,
         "system_role": system_role,
         "think_in_prompt": "<think>" in text,
+        "date_in_prompt": any(d.strftime(f) in text for d in DATES for f in ("%d %b %Y", "%Y-%m-%d")),
         "pad_token": tok.pad_token,
         "pad_is_eos": tok.pad_token_id is not None and tok.pad_token_id == tok.eos_token_id,
         "eos_ids": native.eos_token_id,
@@ -124,6 +131,7 @@ def answer_record(g: Generation, params: GenerationParams) -> dict[str, Any]:
 def smoke_question(backend: HFBackend, question: dict, params: GenerationParams, samples: int) -> dict[str, Any]:
     """Greedy answer, samples and the teacher-forcing check for one question."""
     prompt = build_prompt(question)
+    transformers.set_seed(DEFAULT_SEED + question["id"])  # as generate.py: reruns give the same samples
     start = time.perf_counter()
     greedy = backend.generate(prompt, params, n=1, do_sample=False)[0]
     sampled = backend.generate(prompt, params, n=samples, do_sample=True) if samples else []
@@ -166,11 +174,15 @@ def summarize(questions: list[dict[str, Any]], template: dict[str, Any]) -> dict
         quirks.append("no system role in the template")
     if template["think_in_prompt"]:
         quirks.append("think block in the prompt")
+    if template.get("date_in_prompt"):
+        quirks.append("today's date in the prompt: caches depend on the day (fix date_string in models.yaml)")
     if template["pad_is_eos"]:
         quirks.append("no pad token: EOS used as pad")
     native = {k: v for k, v in template["native_generation"].items() if v is not None and k != "do_sample"}
     if native:
-        quirks.append("own sampling settings (ignored since G2): " + ", ".join(f"{k}={v}" for k, v in native.items()))
+        quirks.append(
+            "own sampling settings (ignored by the backend): " + ", ".join(f"{k}={v}" for k, v in native.items())
+        )
     if think:
         quirks.append(f"think blocks in {think}/{len(answers)} answers")
     if limit:
@@ -259,8 +271,15 @@ def summary_table(records: list[dict[str, Any]]) -> str:
 
 
 def write_summary() -> Path:
-    """Rebuild ``results/smoke/summary.md`` from every smoke JSON file."""
+    """Rebuild ``results/smoke/summary.md`` from every smoke JSON file.
+
+    The quirks are derived again from the stored answers and template facts, so the table follows
+    the current wording of ``summarize`` for records written by an older version.
+    """
     records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(smoke_dir().glob("*.json"))]
+    for r in records:
+        if r.get("loaded"):
+            r["summary"] = summarize(r["questions"], r["template"])
     path = smoke_dir() / "summary.md"
     path.write_text("# Smoke test of the generation backend\n\n" + summary_table(records), encoding="utf-8")
     return path

@@ -23,7 +23,7 @@
 #   generation            overrides of the project's generation defaults (common/backends/base.py),
 #                         e.g. {repetition_penalty: 1.1}; a run config overrides these again
 #
-# Candidate ids and licences are confirmed on the Hub (4 Dec). Access: Gemma accepted, Llama pending.
+# Candidate ids and licences are confirmed on the Hub (4 Dec). Gated access (Gemma, Llama) was accepted on 4 Dec.
 
 defaults:
   status: candidate
@@ -94,25 +94,29 @@ models:
     size: 1B
     gated: true
     license: llama3.2
+    chat_template_kwargs:
+      date_string: 26 Jul 2024  # the template writes "Today Date" into the prompt; fixed so caches do not depend on the day
   llama3.2-3b:
     hf_id: meta-llama/Llama-3.2-3B-Instruct
     family: llama3.2
     size: 3B
     gated: true
     license: llama3.2
+    chat_template_kwargs:
+      date_string: 26 Jul 2024  # as llama3.2-1b
   gemma3-1b:
     hf_id: google/gemma-3-1b-it
     family: gemma3
     size: 1B
     gated: true
     license: gemma
-    precision: bfloat16  # float16 can overflow on Gemma
+    precision: bfloat16  # float16 can overflow on Gemma; on a CPU without bf16 support pass --precision float32 (much faster)
   phi4-mini:
     hf_id: microsoft/Phi-4-mini-instruct
     family: phi4
     size: 3.8B
     license: mit
-    # transformers has this architecture built in; set trust_remote_code: true only if loading fails
+    # built into transformers: loads without trust_remote_code (smoke run); about 15 GB in float32
   olmo2-1b:
     hf_id: allenai/OLMo-2-0425-1B-Instruct
     family: olmo2
