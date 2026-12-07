@@ -28,6 +28,8 @@ first run; ROUGE-L on 10 short answers takes well under a second, so this is not
 † All four sizes were rerun with the library's empirical p(True) (batched sampling, `HFSelfEvaluator.sample_judgments`).
 Before (week-2 code): 0.85 / 2.25 / 3.16 / 5.93 s, AUROC 0.518 / 0.770 / 0.830 / 0.824; now 0.512 / 0.765 / 0.842 / 0.835
 (a sampling difference). The new code is faster on 0.5B-3B but slightly slower on 7B (float16 on MPS).
+Since #165 the method runs through the backend with one seed per question: AUROC 0.643 / 0.769 / 0.820 / 0.790
+(seed 42); over 5 seed bases 0.604 ± 0.035 on 0.5B and 0.763 ± 0.005 on 1.5B (docs/methods.md).
 
 **Mac limits**
 - 3B in float32 fits: memory pressure stays green while generating, with a short yellow peak while the weights load.
