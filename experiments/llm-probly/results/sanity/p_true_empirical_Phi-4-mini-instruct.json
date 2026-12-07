@@ -1,0 +1,31 @@
+{
+  "method": "p_true_empirical",
+  "model": "microsoft/Phi-4-mini-instruct",
+  "auroc": 1.0,
+  "gap": 0.92,
+  "n_distinct": 4,
+  "confidences": [
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.09999999999999998,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    1.0,
+    0.7,
+    1.0,
+    0.0
+  ],
+  "failed": 0,
+  "mean_parsed_fraction": 1.0
+}

@@ -1,0 +1,11 @@
+{
+  "checks": {
+    "sanity_auroc:cocoa_p_true": {
+      "date": "2026-12-07",
+      "passed": true,
+      "source": "results/sanity/p_true_zeroshot_Phi-4-mini-instruct.json (cocoa_p_true's p(True) is the zero-shot call)",
+      "value": 0.98
+    }
+  },
+  "model": "phi4-mini"
+}

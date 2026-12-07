@@ -334,17 +334,18 @@ AUROC > 0.8, the two sampled methods a parse rate >= 0.95. Sanity: `scripts/sani
 self_eval_check.json`, with every reply); Qwen2.5 parse rate and coverage from the 200-question
 records. Cells: pass/fail, then the values.
 
-| method | check | Qwen2.5-0.5B | Qwen2.5-1.5B | Qwen3-1.7B | Llama-3.2-1B | Gemma-3-1B |
-|---|---|---|---|---|---|---|
-| p_true_zeroshot | coverage / sanity | **fail** 1.00 / 0.75 | pass 1.00 / 0.99 | pass 1.00 / 0.97 | **fail** 1.00 / 0.79 | pass 0.99 / 0.85 |
-| p_true_brainstorm | coverage / sanity | pass 1.00 / 1.00 | pass 1.00 / 1.00 | pass 1.00 / 1.00 | pass 0.99 / 0.88 | pass 0.98 / 0.99 |
-| cocoa_p_true | as zero-shot (same p(True) call) | **fail** | pass | pass | **fail** | pass |
-| p_true_empirical | parse rate | **fail** 0.93 | pass 1.00 | **fail** 0.43 | **fail** 0.03 | pass 0.995 |
-| verbalized_2s | parse rate | pass 1.00 | pass 1.00 | pass 1.00 | pass 1.00 | pass 1.00 |
+| method | check | Qwen2.5-0.5B | Qwen2.5-1.5B | Qwen3-1.7B | Llama-3.2-1B | Gemma-3-1B | Phi-4-mini |
+|---|---|---|---|---|---|---|---|
+| p_true_zeroshot | coverage / sanity | **fail** 1.00 / 0.75 | pass 1.00 / 0.99 | pass 1.00 / 0.97 | **fail** 1.00 / 0.79 | pass 0.99 / 0.85 | pass 1.00 / 0.98 |
+| p_true_brainstorm | coverage / sanity | pass 1.00 / 1.00 | pass 1.00 / 1.00 | pass 1.00 / 1.00 | pass 0.99 / 0.88 | pass 0.98 / 0.99 | pass 1.00 / 1.00 |
+| cocoa_p_true | as zero-shot (same p(True) call) | **fail** | pass | pass | **fail** | pass | pass |
+| p_true_empirical | parse rate | **fail** 0.93 | pass 1.00 | **fail** 0.43 | **fail** 0.03 | pass 0.995 | pass 0.995 |
+| verbalized_2s | parse rate | pass 1.00 | pass 1.00 | pass 1.00 | pass 1.00 | pass 1.00 | pass 1.00 |
 
 Qwen2.5-3B/7B (rerun by Sude, 200 questions; 3B float32, 7B float16 on MPS): `p_true_empirical` parse rate
 pass 0.998 / **fail** 0.831, `verbalized_2s` pass 1.00 / 1.00. The sanity of the log-prob p(True) is not run on
-3B/7B, and Phi-4-mini is not checked yet (they do not fit next to the system on a 16 GB Mac).
+3B/7B (they do not fit next to the system on a 16 GB Mac). Phi-4-mini was checked by Alexandru (CIP, CPU,
+float32), with the same scripts.
 
 Cause of each failure:
 
@@ -362,8 +363,8 @@ Cause of each failure:
 - **Empirical p(True) on Qwen2.5-0.5B (0.93).** About 7 % of its replies are neither an option nor
   True/False; the 200-question score is also seed-sensitive (known limitations).
 - **verbalized_2s** passes the parse check everywhere, but its sanity AUROC is about 0.5 on every
-  family (0.495 / 0.550 / 0.490 / 0.600 / 0.500): the models give almost the same number to right and
-  wrong answers (Qwen2.5 "95", Llama "50" in 16 of 20 replies, Gemma "100").
+  family (0.495 / 0.550 / 0.490 / 0.600 / 0.500 / 0.440): the models give almost the same number to right and
+  wrong answers (Qwen2.5 "95", Llama "50" in 16 of 20 replies, Gemma "100", Phi "95" in 17 of 20).
 
 ### p(True) prompt mode per family
 
@@ -377,6 +378,7 @@ template, options "True" / "A" / "(A" and their False counterparts). Zero-shot c
 | Qwen3-1.7B | 1.00 / 0.97 | 0.00 / 0.50 | plain_ab |
 | Llama-3.2-1B | 1.00 / 0.79 | 0.01 / 0.50 | plain_ab |
 | Gemma-3-1B | 0.99 / 0.85 | 0.00 / 0.50 | plain_ab |
+| Phi-4-mini | 1.00 / 0.98 | 1.00 / 1.00 | plain_ab |
 
 In `chat_groups` almost no mass is on the option tokens on the new families: the reply starts with
 something else. Llama and Qwen3 restate the prompt (as in their empirical replies), Qwen3 also gets
@@ -384,7 +386,8 @@ its thinking template (`HFSelfEvaluator` applies the chat template without the m
 `chat_template_kwargs`), and Gemma most likely starts with "(" alone (its empirical replies are
 "(A)"; "(A" is not one token there). `plain_ab` puts the " (" into the prompt, so the next token is
 the option. Brainstorm gives the same picture (`results/sanity/p_true_chat_groups_brainstorm_*`).
-So `plain_ab` stays for every family.
+Phi-4-mini is the one family where `chat_groups` works too: it answers with the option inside its chat
+template. Both modes pass there, so `plain_ab` stays for every family and the families keep one prompt.
 
 ## Known limitations
 
