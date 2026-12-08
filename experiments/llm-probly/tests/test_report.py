@@ -146,3 +146,10 @@ def test_without_a_comparison_the_report_has_no_semantic_section(runs, tmp_path,
     assert report.semantic_section(tmp_path) is None
     monkeypatch.setattr(report, "semantic_section", lambda: None)
     assert "## Semantic model" not in report.to_markdown(runs, n_boot=100)
+
+
+def test_run_settings_of_a_local_and_a_server_cache():
+    local = {"settings": {"precision": "float16"}, "environment": {"device": "mps"}}
+    server = {"settings": {"precision": None, "backend": "openai_compat"}, "environment": {"python": "3.13"}}
+    assert report.run_settings(local) == "float16, mps"
+    assert report.run_settings(server) == "n/a, openai_compat"

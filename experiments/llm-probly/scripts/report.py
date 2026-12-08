@@ -135,6 +135,18 @@ def semantic_tag(run_dir: Path) -> str:
     return str(json.loads(path.read_text()).get("nli", ""))
 
 
+def run_settings(meta: dict) -> str:
+    """Precision and device of a cache, for the overview table.
+
+    A text-only cache (a model behind a server, e.g. Ollama) has no local device and may have no
+    precision; it shows its backend instead.
+    """
+    settings, environment = meta.get("settings", {}), meta.get("environment", {})
+    precision = settings.get("precision") or "n/a"
+    device = environment.get("device") or settings.get("backend") or "?"
+    return f"{precision}, {device}"
+
+
 def evaluate_run(model: str, dataset: str, n: int, results_root: Path = RESULTS_ROOT, n_boot: int = 1000) -> RunReport:
     """Score every method file of one run and pick the cheapest method tied with the best."""
     path = cache_path(model, n, dataset)
@@ -143,7 +155,7 @@ def evaluate_run(model: str, dataset: str, n: int, results_root: Path = RESULTS_
     settings = "?"
     if meta_path.exists():
         meta = json.loads(meta_path.read_text())
-        settings = f"{meta['settings']['precision']}, {meta['environment']['device']}"
+        settings = run_settings(meta)
     table = summary_table(rows, run=f"{dataset}_{n}", methods=(), results_root=results_root / model, n_boot=n_boot)
     table = add_registry_columns(table[table["status"] == "ok"].reset_index(drop=True))
     table = table.sort_values("auroc", ascending=False).reset_index(drop=True)
