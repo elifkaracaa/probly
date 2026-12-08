@@ -1,6 +1,6 @@
 # LLM-probly benchmark report
 
-*Generated 2026-12-08 11:38 UTC by `python -m cli report` (1000 bootstrap rounds).*
+*Generated 2026-12-08 12:12 UTC by `python -m cli report` (1000 bootstrap rounds).*
 
 AUROC: how well the uncertainty separates wrong from right answers (0.5 = random, 1 = perfect).
 **vs best** compares every method with the run's best one by a paired bootstrap: *tied* means the 95 % interval of the AUROC difference contains 0, so the data cannot tell the two apart. **cost** is generation passes per question (1 = the greedy answer alone; registry, CONTRACT.md). ★ marks the pick: the cheapest method that is best or tied with the best. *Pick via API* only allows methods that need text or log-probabilities, which an OpenAI-compatible API returns. If the random reference is tied with the best method, no method beats random on that run.
@@ -439,8 +439,8 @@ Accuracy 0.635, float32, cpu.
 | method | family | access | cost | AUROC | 95 % interval | vs best | Δ AUROC [paired 95 %] | AURC | PRR | ECE | s / question (method) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | mean_token_entropy ★ | baseline | white_box | 1 | 0.769 | [0.702, 0.834] | best |  | 0.208 | 0.592 |  | 0.00 |
-| likelihood_mean | baseline | logprobs | 1 | 0.768 | [0.700, 0.834] | tied | -0.001 [-0.005, +0.003] | 0.209 | 0.587 |  | 0.00 |
 | msp | baseline | logprobs | 1 | 0.768 | [0.700, 0.834] | tied | -0.001 [-0.005, +0.003] | 0.209 | 0.587 |  | 0.00 |
+| likelihood_mean | baseline | logprobs | 1 | 0.768 | [0.700, 0.834] | tied | -0.001 [-0.005, +0.003] | 0.209 | 0.587 |  | 0.00 |
 | lexical_similarity | agreement | text_only | 11 | 0.601 | [0.553, 0.650] | worse | -0.168 [-0.233, -0.106] | 0.318 | 0.172 |  | 0.00 |
 | dummy_random | baseline | text_only | 1 | 0.551 | [0.468, 0.629] | worse | -0.218 [-0.330, -0.111] | 0.333 | 0.150 |  | 0.00 |
 

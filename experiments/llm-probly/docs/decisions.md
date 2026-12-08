@@ -73,6 +73,7 @@ PR that carries them. PR numbers refer to this fork (`elifkaracaa/probly`).
 
 | date | decision | why | where |
 |---|---|---|---|
+| 8 Dec | The report's "cheapest tied" pick breaks exact ties (same cost, same AUROC) by method name. | On MMLU msp and likelihood_mean score a one-letter answer identically, so the pick depended on the order the result files were read (Linux: msp, macOS: likelihood_mean). | final-report PR |
 | 3 Dec | Failed questions are ranked most uncertain in the ranking metrics (just above the largest real score); the stored placeholder 1.0 and the file contract stay. | 1.0 lies inside or below the range of unbounded scores (`msp`, SE, `eig_val_laplacian` >= 1), so a failed question looked certain there. Tables change only where such a method failed (none today). | evaluation PR, [pipeline.md](pipeline.md#metrics) |
 | 3 Dec | AUROC uses `probly.metrics.roc_auc_score`; ECE keeps our binary-probability definition; AURC/PRR are pinned by a test. | probly's AUROC equals scikit-learn's on all 174 stored result files (max difference 2e-16); probly's ECE measures the winning-class confidence of a multi-class prediction; open upstream PR #688 may change `selective_prediction`. | evaluation PR |
 

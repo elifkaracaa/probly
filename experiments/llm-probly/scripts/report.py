@@ -104,6 +104,10 @@ def find_runs(results_root: Path = RESULTS_ROOT, min_n: int = 100) -> list[tuple
 def pick_method(table: pd.DataFrame, access: tuple[str, ...] | None = None) -> str:
     """Cheapest registered method among the best and the tied ones; higher AUROC breaks cost ties.
 
+    Methods with the same cost and the same AUROC (on MMLU, msp and likelihood_mean score a
+    one-letter answer identically) are ordered by name, so the pick does not depend on the
+    order in which the result files were read.
+
     Same rule as the selector: the data cannot tell the tied methods apart from the
     best one, so the cheapest of them is the sensible choice. The random reference is
     never picked, and if it is itself tied with the best method, nothing is better than
@@ -124,7 +128,8 @@ def pick_method(table: pd.DataFrame, access: tuple[str, ...] | None = None) -> s
     if candidates.empty:
         return NOT_TIED
     candidates = candidates.assign(cost_value=[REGISTRY[m].cost for m in candidates["method"]])
-    return str(candidates.sort_values(["cost_value", "auroc"], ascending=[True, False]).iloc[0]["method"])
+    order = candidates.sort_values(["cost_value", "auroc", "method"], ascending=[True, False, True])
+    return str(order.iloc[0]["method"])  # the name breaks exact ties, so every machine picks the same
 
 
 def semantic_tag(run_dir: Path) -> str:
