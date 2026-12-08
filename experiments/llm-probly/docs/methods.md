@@ -194,10 +194,10 @@ AUROC on TriviaQA-200 (`results/<model>/triviaqa_200/`), compared with the two i
 
 | method | 0.5B | 1.5B | 3B | 7B |
 |---|---|---|---|---|
-| msp | 0.684 | 0.751 | 0.753 | 0.824 |
+| msp | 0.684 | 0.751 | 0.756 | 0.819 |
 | p_true_zeroshot | 0.669 | 0.825 | **0.877** | **0.870** |
 | inconsistency alone | 0.736 | 0.766 | 0.738 | 0.724 |
-| cocoa_msp | 0.722 | 0.755 | 0.737 | 0.733 |
+| cocoa_msp | 0.722 | 0.755 | 0.735 | 0.733 |
 | cocoa_p_true | 0.734 | **0.833** | 0.786 | 0.752 |
 
 - The hybrid beats both ingredients only on 1.5B (`cocoa_p_true` 0.833 vs 0.825, inside the
