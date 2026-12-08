@@ -209,6 +209,9 @@ def cache_precision(config: dict) -> str:
     meta_settings = json.loads(meta_path.read_text())["settings"]
     check_cache_generation(config, meta_settings, meta_path.name)
     used = meta_settings["precision"]
+    if used is None:  # a server model (cache v3, openai_compat): no local dtype to compare
+        print(f"   note: {meta_path.name}: server model, precision not applicable")
+        return "n/a (server model)"
     if used != config["precision"]:
         msg = (
             f"{meta_path.name} says the cache was made with {used}, but the config asks for "

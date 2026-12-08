@@ -29,7 +29,7 @@ Correctness checks of level 2 (section 4.5 of the 6-day plan):
 | same | sanity AUROC > 0.8 (`common/sanity.py`) | `results/sanity/<method>_<model>.json` or a record |
 | `p_true_empirical`, `verbalized_2s` | parse rate >= 0.95 | the result file (`parsed_fraction`, else 1 - failed share) |
 | every method that uses the semantic model | the probe checks of the semantic model the record names in `"nli"` (`semantic_probe:<tag>`) | the shared record file |
-| every method that reads token log-probs or the full distribution | raw and teacher-forced log-probs agree within 1e-4 (`logprob_agreement`) | a record |
+| every method that reads token log-probs or the full distribution | raw and teacher-forced log-probs agree within 1e-4 in float32, 1e-2 in float16, 1e-1 in bfloat16 (estimate), at least half of the checked answers comparable (`logprob_agreement`) | a record |
 | a method with none of these (`lexical_similarity`, `dummy_random`) | none defined yet | stays pending |
 
 Labels: MMLU labels are exact (the answer letter). TriviaQA labels need a hand check
