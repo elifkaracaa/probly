@@ -126,7 +126,7 @@ def verbalized_params(spec: ModelSpec) -> GenerationParams:
     the same values from the model (20/20 identical replies on qwen0.5b; with a fixed
     ``repetition_penalty=1.0`` only 2/20).
     """
-    return generation_params(spec).with_overrides(max_new_tokens=VERBALIZED_MAX_NEW_TOKENS)
+    return generation_params(spec).with_overrides(max_new_tokens=VERBALIZED_MAX_NEW_TOKENS, num_samples=1)
 
 
 def judgment_params(spec: ModelSpec) -> GenerationParams:
@@ -185,6 +185,29 @@ def sampled_judgments(
         The judgment and the raw replies (stored by the callers, so a parser change needs no rerun).
     """
     prompt = build_self_evaluation_text(question, answer)
-    params = judgment_params(backend.spec)
+    params = judgment_params(backend.spec).with_overrides(num_samples=n)  # the record shows the real n
     replies = [generation.text for generation in backend.generate(prompt, params, n=n, do_sample=True)]
     return empirical_p_true(replies), replies
+
+
+def backend_for(model: Any, tok: Any, model_id: str) -> ModelBackend:  # noqa: ANN401  (an LLM or a backend)
+    """The backend a self-evaluation plugin runs through.
+
+    The runner passes a backend itself when there is no local model object (a text-only API model);
+    a local Hugging Face model and tokenizer are wrapped in ``HFBackend`` with the ``models.yaml`` entry
+    whose ``hf_id`` is ``model_id``, so chat-template options, one BOS and the registry's generation
+    settings apply (G2-G4), the same for every family.
+
+    Raises:
+        ValueError: If a local model has no ``models.yaml`` entry with that ``hf_id``.
+    """
+    if hasattr(model, "chat"):  # already a ModelBackend
+        return model
+    from common.backends.hf import HFBackend  # noqa: PLC0415  (loads torch; this module stays torch-free)
+    from common.models import load_models  # noqa: PLC0415
+
+    specs = [spec for spec in load_models().values() if spec.backend == "hf" and spec.hf_id == model_id]
+    if not specs:
+        msg = f"no models.yaml entry with hf_id {model_id!r}; the backend needs its settings"
+        raise ValueError(msg)
+    return HFBackend(specs[0], model, tok)

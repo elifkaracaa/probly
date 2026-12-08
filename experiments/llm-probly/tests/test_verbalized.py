@@ -24,6 +24,7 @@ import pytest
         ("8/10", 100, 0.8),
         ("I'd say 7 out of 10", 100, 0.7),  # asked on 0-100, answered out of 10
         ("3 out of 5", 100, 0.6),
+        ("5/0", 100, 0.05),  # a fraction with denominator 0 is ignored: the first number on the scale
         ("85%", 10, 0.85),  # a percent sign wins over the asked scale
         ("90 percent", 10, 0.9),
     ],

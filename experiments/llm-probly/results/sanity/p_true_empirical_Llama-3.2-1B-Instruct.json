@@ -1,0 +1,31 @@
+{
+  "method": "p_true_empirical",
+  "model": "meta-llama/Llama-3.2-1B-Instruct",
+  "auroc": 0.55,
+  "gap": 0.1,
+  "n_distinct": 2,
+  "confidences": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "failed": 16,
+  "mean_parsed_fraction": 0.025
+}

@@ -1,0 +1,31 @@
+{
+  "method": "p_true_chat_groups_zeroshot",
+  "model": "meta-llama/Llama-3.2-1B-Instruct",
+  "auroc": 0.5,
+  "gap": 0.0,
+  "n_distinct": 1,
+  "confidences": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "failed": 20,
+  "mean_coverage": 0.011724495224189013
+}

@@ -58,7 +58,8 @@ def test_a_stop_token_with_text_is_not_scored():
     assert len(plain[0]) == 2
     assert ended[0] == pytest.approx(plain[0][:1])
     unmatched = b.teacher_force(PROMPT, ["Paris ."], [5])[0]
-    assert unmatched == plain  # no way to reach 5 tokens: the plain text is scored
+    for got, want in zip(unmatched, plain, strict=True):  # no way to reach 5 tokens: the plain text is scored
+        assert got == pytest.approx(want)  # batched vs single scoring differs in the last float digits
 
 
 def test_a_trailing_space_dropped_by_strip_is_scored():

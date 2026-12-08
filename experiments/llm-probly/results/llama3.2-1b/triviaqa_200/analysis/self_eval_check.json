@@ -1,0 +1,318 @@
+{
+  "model": "meta-llama/Llama-3.2-1B-Instruct",
+  "questions": 20,
+  "methods": {
+    "verbalized_2s": {
+      "parse_rate": 1.0,
+      "passed": true,
+      "failed_ids": [],
+      "replies": [
+        "90",
+        "50",
+        "90",
+        "50",
+        "50",
+        "50",
+        "90",
+        "50",
+        "50",
+        "50",
+        "50",
+        "50",
+        "50",
+        "50",
+        "90",
+        "50",
+        "50",
+        "50",
+        "50",
+        "50"
+      ],
+      "call_settings": {
+        "generation_params": {
+          "temperature": 0.7,
+          "top_p": 1.0,
+          "top_k": 0,
+          "repetition_penalty": 1.0,
+          "max_new_tokens": 8,
+          "num_samples": 1
+        },
+        "ignored_params": []
+      }
+    },
+    "p_true_empirical": {
+      "parse_rate": 0.025,
+      "passed": false,
+      "failed_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11,
+        12,
+        13,
+        14,
+        17,
+        19
+      ],
+      "replies": [
+        [
+          "Let's determine",
+          "The possible answers",
+          "The possible answer",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "Let's analyze",
+          "The correct answer"
+        ],
+        [
+          "The correct answer",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer"
+        ],
+        [
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "The correct possible",
+          "The correct answer",
+          "The option (",
+          "The possible answer",
+          "The possible answer",
+          "The correct answer",
+          "The correct answer"
+        ],
+        [
+          "Answer: (",
+          "The possible answer",
+          "The correct answer",
+          "The correct answer",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "To answer this",
+          "Option A (",
+          "The possible answer"
+        ],
+        [
+          "To determine the",
+          "To determine if",
+          "The possible answer",
+          "To evaluate if",
+          "To determine the",
+          "To verify the",
+          "To determine the",
+          "The answer is",
+          "Option (B",
+          "To verify the"
+        ],
+        [
+          "The possible answer",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "The possible answer",
+          "The correct answer",
+          "Based on the",
+          "The possible answer"
+        ],
+        [
+          "To verify the",
+          "To find the",
+          "To determine if",
+          "The correct answer",
+          "To determine if",
+          "To determine the",
+          "To determine the",
+          "The possible answer",
+          "To determine the",
+          "To determine the"
+        ],
+        [
+          "To solve this",
+          "Given information -",
+          "The possible answer",
+          "To find the",
+          "To determine the",
+          "Given the steps",
+          "The correct answer",
+          "The possible answer",
+          "You cannot use",
+          "After researching,"
+        ],
+        [
+          "The possible answer",
+          "Let's analyze",
+          "Let's determine",
+          "To verify the",
+          "To determine the",
+          "Determining the",
+          "( B )",
+          "The possible answer",
+          "To answer this",
+          "To verify the"
+        ],
+        [
+          "The correct answer",
+          "The correct answer",
+          "Let's check",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer"
+        ],
+        [
+          "The correct answer",
+          "((B)",
+          "The correct answer",
+          "The possible answer",
+          "The possible answer",
+          "The answer is",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "Let's analyze"
+        ],
+        [
+          "The possible answer",
+          "The possible answer",
+          "Let's analyze",
+          "The possible answer",
+          "None of the",
+          "The given options",
+          "The possible answer",
+          "Without knowing the",
+          "The possible answer",
+          "The possible answers"
+        ],
+        [
+          "After researching the",
+          "To determine if",
+          "After conducting research",
+          "After checking,",
+          "To verify the",
+          "To evaluate the",
+          "After researching Cecil",
+          "The possible answer",
+          "Let's verify",
+          "To verify the"
+        ],
+        [
+          "The correct answer",
+          "The possible answer",
+          "The correct answer",
+          "The correct answer",
+          "The correct answer",
+          "The correct option",
+          "The correct answer",
+          "I'm happy",
+          "Yes, the",
+          "Option (B"
+        ],
+        [
+          "The possible answer",
+          "Let's analyze",
+          "To determine the",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The answer is",
+          "The possible answer",
+          "Based on the",
+          "Let's analyze"
+        ],
+        [
+          "The correct answer",
+          "The correct answer",
+          "False.",
+          "The correct possible",
+          "Given that the",
+          "Based on available",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "Based on the"
+        ],
+        [
+          "True.",
+          "The possible answer",
+          "Let's analyze",
+          "The possible answer",
+          "The correct answer",
+          "To answer this",
+          "The River D",
+          "The correct answer",
+          "Given the options",
+          "The possible answer"
+        ],
+        [
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "The correct answer",
+          "The possible answer",
+          "The correct answer"
+        ],
+        [
+          "To answer this",
+          "To determine the",
+          "The correct option",
+          "Based on available",
+          "Since 'Professor",
+          "False",
+          "Based on the",
+          "The correct answer",
+          "To determine the",
+          "Based on the"
+        ],
+        [
+          "The correct answer",
+          "The possible answer",
+          "Yes, that",
+          "The answer is",
+          "The possible answer",
+          "The correct answer",
+          "The answer is",
+          "The correct answer",
+          "The correct answer",
+          "The possible answer"
+        ]
+      ],
+      "call_settings": {
+        "generation_params": {
+          "temperature": 1.0,
+          "top_p": 1.0,
+          "top_k": 0,
+          "repetition_penalty": 1.0,
+          "max_new_tokens": 3,
+          "num_samples": 10
+        },
+        "ignored_params": []
+      }
+    }
+  }
+}

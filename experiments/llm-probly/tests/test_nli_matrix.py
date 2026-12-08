@@ -20,6 +20,7 @@ from common.nli_matrix import (
     set_nli_settings,
 )
 from methods import _se_common, discrete_semantic_entropy, semantic_entropy
+from methods._cache_baselines import PROCESSED, field
 import numpy as np
 import pytest
 import torch
@@ -32,6 +33,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def stored_results_and_their_cache(model: str) -> tuple[list[dict], dict, dict, dict]:
     """Rows, NLI cache and stored SE / DSE records of TriviaQA-200, the cache matching the records' NLI setup.
 
+    ``samples_ll_mean`` of the returned rows holds the likelihoods the SE record was made with
+    (raw or processed, its ``logprob_source``).
+
     Records without an ``nli`` field are from week 2 (deberta-base, answers only, file ``.nli.npz``).
     """
     data_file = ROOT / f"data/{model}/triviaqa_200.jsonl"
@@ -41,6 +45,8 @@ def stored_results_and_their_cache(model: str) -> tuple[list[dict], dict, dict, 
     dse = json.loads((results / "discrete_semantic_entropy.json").read_text())
     tag = se.get("nli", "deberta-base")
     settings = NliSettings(tag.removesuffix("+question"), use_question=tag.endswith("+question"))
+    key = field("samples_ll_mean", se.get("logprob_source", PROCESSED))  # the likelihoods the record used
+    rows = [{**row, "samples_ll_mean": row[key]} for row in rows]
     return rows, load_nli_cache(nli_cache_path(data_file, settings)), se, dse
 
 

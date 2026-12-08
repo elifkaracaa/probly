@@ -1,17 +1,18 @@
 """Empirical p(True): share of 10 sampled "(A) True / (B) False" judgments that say True.
 
-The model judges its own answer 10 times at temperature 1.0.
+The model judges its own answer 10 times at temperature 1.0 (with the registry's top-k / top-p).
 
-Uses probly's ``HFSelfEvaluator.sample_judgments`` (written in week 1, in the library since week 3). The 10
-replies of a question come from one ``generate`` call (``num_return_sequences``). Putting several questions into
-one call is possible (BATCH_SIZE), but on CPU it was 3 to 5 times slower, so the default is 1 question per call.
+Runs through the model's backend (``common.self_eval.sampled_judgments``): a local model is wrapped in
+``HFBackend``, a text-only API model is called through its own backend, so every family gets the same
+implementation with the settings of models.yaml (docs/decisions.md). Each question is sampled with its
+own seed (``SEED + position``), so a score does not depend on the questions before it.
 No logits needed, but 10 sampled replies per question (the most expensive method).
 p_true = True replies / readable replies; a reply that is neither True nor False is not counted
 (counting it as False would make an unreadable reply look like a "no").
 Uncertainty = 1 - p_true (score contract rule 1). If no reply is readable, the row is failed.
 Also stores parsed_fraction per question: how many of the 10 replies could be
-read as True or False (the empirical version of coverage), and the raw replies, so that a change of
-the parser needs no rerun.
+read as True or False (the empirical version of coverage), the raw replies, so that a change of
+the parser needs no rerun, and the generation settings the calls used.
 """
 
 from __future__ import annotations
@@ -19,50 +20,43 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING, Any
 
-from common.self_eval import empirical_p_true
+from common.self_eval import N_JUDGMENTS, backend_for, call_settings, judgment_params, sampled_judgments
 import torch
 
-from probly.representer.self_evaluation.huggingface import HFSelfEvaluator
-
 if TYPE_CHECKING:
+    from common.backends.base import ModelBackend
     from transformers import PreTrainedModel, PreTrainedTokenizerBase
 
 NAME = "p_true_empirical"
-IMPLEMENTATION = "HFSelfEvaluator.sample_judgments"
-"""Where the judgments come from (library code), stored in every record."""
-N_SAMPLES = 10
-BATCH_SIZE = 1  # questions per generate call; more was slower on CPU (check on GPU before raising)
-SEED = 42  # same seed as the week 1 run, but sampling in batches draws different random numbers
+IMPLEMENTATION = "common.self_eval.sampled_judgments (backend)"
+"""Where the judgments come from, stored in every record."""
+N_SAMPLES = N_JUDGMENTS
+SEED: int = 42  # question i is sampled with seed SEED + i
 
 
 def score(
     rows: list[dict[str, Any]],
-    model: PreTrainedModel | None = None,
+    model: PreTrainedModel | ModelBackend | None = None,
     tok: PreTrainedTokenizerBase | None = None,
 ) -> dict[str, Any]:
     """Score the greedy answer of every row with empirical p(True)."""
-    if model is None or tok is None:
+    if model is None:
         msg = f"{NAME} needs the model (needs_model=True in common/registry.py)"
         raise ValueError(msg)
 
-    torch.manual_seed(SEED)  # once, before sampling
-    evaluator = HFSelfEvaluator(model, tok, batch_size=BATCH_SIZE)
+    backend = backend_for(model, tok, rows[0]["model"])
+    uncertainty, failed, parsed_fraction, replies = [], [], [], []
     start = time.perf_counter()
-    replies = evaluator.sample_judgments(
-        [row["question"] for row in rows],
-        [row["greedy_answer"] for row in rows],
-        num_samples=N_SAMPLES,
-    )
-    seconds = (time.perf_counter() - start) / len(rows)
-
-    uncertainty, failed, parsed_fraction = [], [], []
-    for texts in replies:
-        judgment = empirical_p_true(texts)  # the shared rule of common/self_eval.py
+    for position, row in enumerate(rows):
+        torch.manual_seed(SEED + position)  # own seed per question (a text-only backend ignores it)
+        judgment, texts = sampled_judgments(backend, row["question"], row["greedy_answer"], n=N_SAMPLES)
         uncertainty.append(judgment.uncertainty)
         failed.append(judgment.failed)
         parsed_fraction.append(judgment.parsed_fraction)
+        replies.append(texts)
+    seconds = (time.perf_counter() - start) / len(rows)
 
-    return {
+    record = {
         "method": NAME,
         "model": rows[0]["model"],
         "answer": "greedy",
@@ -74,8 +68,13 @@ def score(
         "failed": failed,
         "seconds_per_question": seconds,
         "model_calls_per_question": N_SAMPLES,
-        # Provenance: scores of the week-1 code (scripts/r3_methods.py) are not reproducible with this one.
+        # Provenance: scores of earlier implementations are not reproducible with this one.
         "implementation": IMPLEMENTATION,
-        "device": str(model.device),
-        "dtype": str(model.dtype).removeprefix("torch."),
+        "call_settings": call_settings(backend, judgment_params(backend.spec).with_overrides(num_samples=N_SAMPLES)),
     }
+    local = getattr(backend, "model", None)  # a local model: where it ran (provenance)
+    if local is not None:
+        record["seed"] = SEED  # torch's seed reaches only a local model; a text-only backend ignores it
+        record["device"] = str(local.device)
+        record["dtype"] = str(local.dtype).removeprefix("torch.")
+    return record

@@ -17,7 +17,7 @@ Run `qwen7b/triviaqa_200`, 200 questions, precision float16
 | msp | baseline | logprobs | 1 | ok | 0.824 | 0.764 | 0.877 | tied | -0.046 | -0.115 | 0.026 | 0.207 | 0.719 |  | 0 |  | 0.000 |
 | num_semantic_sets | agreement | text_only | 12 | ok | 0.732 | 0.670 | 0.793 | worse | -0.139 | -0.211 | -0.067 | 0.274 | 0.394 |  | 0 |  | 0.000 |
 | p_true_brainstorm | self_eval | logprobs | 12 | ok | 0.845 | 0.785 | 0.896 | tied | -0.025 | -0.075 | 0.019 | 0.196 | 0.693 | 0.255 | 0 | 1.000 | 0.679 |
-| p_true_empirical | self_eval | text_only | 11 | ok | 0.836 | 0.775 | 0.894 | tied | -0.035 | -0.078 | 0.008 | 0.210 | 0.656 | 0.161 | 13 | 0.838 | 6.373 |
+| p_true_empirical | self_eval | text_only | 11 | ok | 0.790 | 0.732 | 0.851 | worse | -0.080 | -0.127 | -0.036 | 0.240 | 0.531 | 0.193 | 13 | 0.831 | 5.848 |
 | p_true_zeroshot | self_eval | logprobs | 2 | ok | 0.870 | 0.815 | 0.920 | best | 0.000 | 0.000 | 0.000 | 0.189 | 0.767 | 0.220 | 0 | 1.000 | 0.344 |
 | semantic_entropy | agreement | logprobs | 12 | ok | 0.729 | 0.667 | 0.790 | worse | -0.141 | -0.215 | -0.070 | 0.274 | 0.391 |  | 0 |  | 0.062 |
-| verbalized_2s | self_eval | text_only | 2 | ok | 0.734 | 0.672 | 0.796 | worse | -0.137 | -0.202 | -0.070 | 0.279 | 0.409 | 0.320 | 0 |  | 0.905 |
+| verbalized_2s | self_eval | text_only | 2 | ok | 0.734 | 0.672 | 0.796 | worse | -0.137 | -0.202 | -0.070 | 0.279 | 0.409 | 0.320 | 0 |  | 0.913 |

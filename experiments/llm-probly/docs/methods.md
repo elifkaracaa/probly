@@ -15,7 +15,7 @@ The selector reads the same registry.
 | lexical_similarity | agreement | no (text only, Rouge-L between samples) | 0 |
 | p_true_zeroshot | self-eval | yes (probability of "True") | 1 extra LLM call |
 | p_true_brainstorm | self-eval | yes (probability of the answer option "A" vs "B") | 1 extra LLM call (the 10 cached samples are shown in the prompt) |
-| p_true_empirical | self-eval | yes (probability of "True") | 10 extra generations + scoring |
+| p_true_empirical | self-eval | no (reads True / False from 10 sampled replies) | 10 extra generations |
 | verbalized_2s | self-eval | no (the model writes a confidence number, read from the text) | 1 short extra LLM call |
 | msp | baseline | yes (cached greedy log-probs) | 0 |
 | likelihood_mean | baseline | yes (cached greedy log-likelihood) | 0 |
@@ -214,6 +214,181 @@ AUROC on TriviaQA-200 (`results/<model>/triviaqa_200/`), compared with the two i
 - Decision: both stay in the table as the `hybrid` family; the selector should not prefer them
   over p(True) from 3B on. A weighted sum or the logistic stack (`selector/combine.py`) avoids the zero product.
 
+## Self-evaluation methods: formula, edge cases, failure rule
+
+The five methods that ask the model about its own answer. All of them score the cached greedy answer
+`a` of question `q`; a failed row gets uncertainty 1.0 and `failed: true` (CONTRACT.md rule 3), so it
+counts as maximally uncertain and is visible in the level-1 check (share of failed rows). The prompt
+text and the reply parsing exist once (`probly.representer.self_evaluation.text`,
+`common/self_eval.py`) and are shared by every path.
+
+The p(True) prompt (`build_self_evaluation_text`, Kadavath et al. 2022):
+
+```
+Question: <q>
+[Here are some ideas that were brainstormed: <s_1>, ..., <s_10>]   (brainstorm only)
+Possible answer: <a>
+Is the possible answer:
+ (A) True
+ (B) False
+The possible answer is: (
+```
+
+### p_true_zeroshot
+
+- **Formula.** One forward pass on the prompt; with `P(A)`, `P(B)` the next-token probabilities of
+  the option tokens, `p(True) = P(A) / (P(A) + P(B))` and `uncertainty = 1 - p(True)`. The record
+  also stores `coverage = P(A) + P(B)`.
+- **Option tokens.** "A" and "B" are read in context, after `" ("` (`_option_token_ids`); a single
+  token on all six tokenizer families (id table in #147).
+- **Edge cases and failure rule.**
+  - Coverage below `MIN_COVERAGE = 0.5`: most of the mass is on other tokens, so `p(True)` is not
+    trusted; `p_true = nan` and the row fails.
+  - The model is needed (`needs_model`); without it the plugin raises instead of scoring.
+- **Level-2 check.** Mean coverage >= 0.9 and sanity AUROC > 0.8.
+- **Tests.** `test_huggingface.py::test_p_true_matches_manual_computation`,
+  `::test_option_ids_are_read_in_context`, `::test_min_coverage_marks_low_coverage_answers_as_nan`,
+  `::test_batch_size_does_not_change_scores`; `test_p_true_plugins.py::test_zeroshot_uncertainty_is_one_minus_p_true`,
+  `::test_zeroshot_nan_probability_is_failed_with_uncertainty_one`, `::test_plugins_need_the_model`.
+
+### p_true_brainstorm
+
+- **Formula.** As zero-shot, with the 10 cached samples of the question in the prompt.
+- **Edge cases and failure rule.**
+  - A row without samples fails and is not evaluated: the prompt would silently become zero-shot.
+  - Coverage below 0.5: as zero-shot.
+- **Level-2 check.** As zero-shot.
+- **Tests.** `test_huggingface.py::test_prompt_text_without_and_with_brainstorm`;
+  `test_p_true_plugins.py::test_brainstorm_passes_the_cached_samples_to_the_prompt`,
+  `::test_brainstorm_rows_without_samples_are_failed_and_not_evaluated`, `::test_brainstorm_nan_probability_is_failed`.
+
+### cocoa_p_true
+
+- **Formula.** `uncertainty = (1 - p(True)) * (1 - mean similarity(a, s_i))`, with `p(True)` from
+  `p_true_zeroshot` and the similarity read from the shared NLI matrix (section "Hybrid scores").
+- **Edge cases and failure rule.** A row fails when its `p_true_zeroshot` row failed (the record
+  marks which ingredient failed); a matrix without samples is rejected.
+- **Level-2 check.** Coverage and sanity AUROC as zero-shot; the sanity check is the zero-shot one,
+  because the p(True) call is the same (`scripts/sanity_self_eval.py` records it as
+  `sanity_auroc:cocoa_p_true`).
+- **Tests.** `test_hybrid.py::test_cocoa_multiplies_confidence_and_inconsistency`,
+  `::test_record_marks_failed_ingredient_and_checks_ids`, `::test_matrix_without_samples_is_rejected`,
+  `::test_cocoa_p_true_plugin_uses_the_p_true_record`.
+
+### p_true_empirical
+
+- **Formula.** The same prompt is sampled 10 times (temperature 1.0, 3 new tokens, the other settings
+  from models.yaml). Each reply is read by `parse_judgment`: it is True if, after leading markdown,
+  quotes and brackets, it starts with "true" or the option "A", False for "false" or "B", otherwise
+  unreadable. `p(True) = #True / #readable`, `uncertainty = 1 - p(True)`; `parsed_fraction =
+  #readable / 10` is stored per question.
+- **Edge cases and failure rule.**
+  - Unreadable replies are left out, not counted as False: "4 True, 1 False, 5 unreadable" gives 0.8,
+    not 0.4.
+  - No readable reply: the row fails.
+  - Question `i` is sampled with seed `42 + i`, so a score does not depend on the other questions or
+    on the batch size. The seed is recorded only for a local model; a text-only backend does not
+    see torch's seed.
+- **Level-2 check.** Parse rate (mean `parsed_fraction`) >= 0.95.
+- **Tests.** `test_huggingface.py::test_parse_judgment`; `test_self_eval_rules.py::test_empirical_p_true`,
+  `::test_no_readable_reply_is_failed_with_uncertainty_one`, `::test_sampled_judgments_samples_the_true_false_prompt`;
+  `test_verbalized_plugins.py::test_empirical_p_true_is_the_share_of_true_judgments`,
+  `::test_empirical_unreadable_replies_are_not_counted_as_false`,
+  `::test_empirical_no_readable_reply_is_failed_with_uncertainty_one`,
+  `::test_empirical_samples_every_question_with_its_own_seed`, `::test_empirical_stores_where_a_local_model_ran`.
+
+### verbalized_2s
+
+- **Formula.** A chat of the question (user), the greedy answer (assistant) and "How confident are
+  you that your answer is correct? Reply with only a number between 0 and 100." (user).
+  The reply (greedy, at most 8 new tokens) is read by `parse_confidence`;
+  `uncertainty = 1 - confidence`.
+- **Edge cases of `parse_confidence`.**
+  - A stated fraction ("8 out of 10", "8/10") or percentage ("85%", "90 percent") is read as written,
+    whatever scale was asked; a fraction with denominator 0 is ignored.
+  - Otherwise the first number is read on the asked scale and clipped to it ("250" on 0-100 gives 1.0).
+  - On the 0-100 scale a decimal of at most 1 ("0.99") is already a fraction; on 0-10 "1.0" means 1/10.
+- **Failure rule.** No number in the reply: the row fails (confidence 0, uncertainty 1.0).
+- **Level-2 check.** Parse rate (1 - share of failed rows) >= 0.95.
+- **Tests.** `test_verbalized.py::test_parse_confidence` (one case per rule above);
+  `test_self_eval_rules.py::test_verbalized_confidence_asks_in_a_chat_and_reads_the_reply`,
+  `::test_verbalized_confidence_without_a_number_is_failed`;
+  `test_verbalized_plugins.py::test_verbalized_2s_unreadable_reply_is_failed_with_confidence_zero`,
+  `::test_verbalized_plugin_uncertainty_is_one_minus_confidence`.
+
+### How the two sampled methods reach the model
+
+`verbalized_2s` and `p_true_empirical` call the model only through `ModelBackend.chat` and
+`ModelBackend.generate` (`common/self_eval.py`), so they also run on a text-only API backend. Their
+settings are the model's models.yaml entry with the method's own values on top, never a run's
+generation overrides (decisions.md, 7 Dec). The record stores them as `call_settings`, with the
+parameters the backend ignores. The three log-prob p(True) methods need the next-token
+distribution and run only on a local model.
+
+### Level-2 checks per family (7 Dec)
+
+Checks of `common/support.py` (plan section 4.5): p(True) methods need coverage >= 0.9 and sanity
+AUROC > 0.8, the two sampled methods a parse rate >= 0.95. Sanity: `scripts/sanity_self_eval.py`
+(10 questions, right and wrong answer, `results/sanity/`); parse rate of the new families on the first
+20 TriviaQA-200 questions: `scripts/self_eval_check.py` (`results/<model>/triviaqa_200/analysis/
+self_eval_check.json`, with every reply); Qwen2.5 parse rate and coverage from the 200-question
+records. Cells: pass/fail, then the values.
+
+| method | check | Qwen2.5-0.5B | Qwen2.5-1.5B | Qwen3-1.7B | Llama-3.2-1B | Gemma-3-1B | Phi-4-mini |
+|---|---|---|---|---|---|---|---|
+| p_true_zeroshot | coverage / sanity | **fail** 1.00 / 0.75 | pass 1.00 / 0.99 | pass 1.00 / 0.97 | **fail** 1.00 / 0.79 | pass 0.99 / 0.85 | pass 1.00 / 0.98 |
+| p_true_brainstorm | coverage / sanity | pass 1.00 / 1.00 | pass 1.00 / 1.00 | pass 1.00 / 1.00 | pass 0.99 / 0.88 | pass 0.98 / 0.99 | pass 1.00 / 1.00 |
+| cocoa_p_true | as zero-shot (same p(True) call) | **fail** | pass | pass | **fail** | pass | pass |
+| p_true_empirical | parse rate | **fail** 0.93 | pass 1.00 | **fail** 0.43 | **fail** 0.03 | pass 0.995 | pass 0.995 |
+| verbalized_2s | parse rate | pass 1.00 | pass 1.00 | pass 1.00 | pass 1.00 | pass 1.00 | pass 1.00 |
+
+Qwen2.5-3B/7B (rerun by Sude, 200 questions; 3B float32, 7B float16 on MPS): `p_true_empirical` parse rate
+pass 0.998 / **fail** 0.831, `verbalized_2s` pass 1.00 / 1.00. The sanity of the log-prob p(True) is not run on
+3B/7B (they do not fit next to the system on a 16 GB Mac). Phi-4-mini was checked by Alexandru (CIP, CPU,
+float32), with the same scripts.
+
+Cause of each failure:
+
+- **Zero-shot p(True) on Qwen2.5-0.5B (sanity 0.75) and Llama-3.2-1B (0.79).** The model's
+  judgment, not the prompt or the tokens: coverage is 1.00 on both, so the model answers with the
+  options, and the week-1 code gave the same 0.755 on 0.5B. With its own samples in the prompt
+  (brainstorm) both pass. On the full TriviaQA-200, Llama's zero-shot AUROC is 0.555 (#161).
+- **Empirical p(True) on Qwen3 (0.43) and Llama (0.03).** The reply format: within the 3 new
+  tokens the models restate the prompt ("The possible answer" 63 / 69 of 200 replies, "The correct
+  answer" 25 / 41, Llama also "To determine the", "Let's analyze") and never reach an option.
+  Readable replies are read correctly ("(B) False", "**(B)", "(False)"). Gemma answers "(A)" / "(B)"
+  directly and passes; so does Qwen2.5-1.5B. Qwen2.5-7B shows the same pattern (0.831: "The possible
+  answer" 261 of 2000 replies, "To determine if" 30, 13 questions without a readable reply, as with the
+  old code), while 3B answers with the option (0.998).
+- **Empirical p(True) on Qwen2.5-0.5B (0.93).** About 7 % of its replies are neither an option nor
+  True/False; the 200-question score is also seed-sensitive (known limitations).
+- **verbalized_2s** passes the parse check everywhere, but its sanity AUROC is about 0.5 on every
+  family (0.495 / 0.550 / 0.490 / 0.600 / 0.500 / 0.440): the models give almost the same number to right and
+  wrong answers (Qwen2.5 "95", Llama "50" in 16 of 20 replies, Gemma "100", Phi "95" in 17 of 20).
+
+### p(True) prompt mode per family
+
+The log-prob p(True) methods have two prompt modes: `plain_ab` (the plain text ending with " (",
+the plugins' mode, decisions.md 9 Nov) and `chat_groups` (the same text inside the model's chat
+template, options "True" / "A" / "(A" and their False counterparts). Zero-shot coverage / sanity:
+
+| family | plain_ab | chat_groups | chosen |
+|---|---|---|---|
+| Qwen2.5-1.5B | 1.00 / 0.99 | 0.96 / 0.99 (week 1) | plain_ab |
+| Qwen3-1.7B | 1.00 / 0.97 | 0.00 / 0.50 | plain_ab |
+| Llama-3.2-1B | 1.00 / 0.79 | 0.01 / 0.50 | plain_ab |
+| Gemma-3-1B | 0.99 / 0.85 | 0.00 / 0.50 | plain_ab |
+| Phi-4-mini | 1.00 / 0.98 | 1.00 / 1.00 | plain_ab |
+
+In `chat_groups` almost no mass is on the option tokens on the new families: the reply starts with
+something else. Llama and Qwen3 restate the prompt (as in their empirical replies), Qwen3 also gets
+its thinking template (`HFSelfEvaluator` applies the chat template without the model's
+`chat_template_kwargs`), and Gemma most likely starts with "(" alone (its empirical replies are
+"(A)"; "(A" is not one token there). `plain_ab` puts the " (" into the prompt, so the next token is
+the option. Brainstorm gives the same picture (`results/sanity/p_true_chat_groups_brainstorm_*`).
+Phi-4-mini is the one family where `chat_groups` works too: it answers with the option inside its chat
+template. Both modes pass there, so `plain_ab` stays for every family and the families keep one prompt.
+
 ## Known limitations
 
 - The hand labels come from one person (60 pairs); a second person labels a subset to measure how much
@@ -224,3 +399,15 @@ AUROC on TriviaQA-200 (`results/<model>/triviaqa_200/`), compared with the two i
 - Perplexity is not a separate method: perplexity = exp(−likelihood_mean), and exp keeps the order, so it gives
   exactly the same ranking (AUROC, AURC and PRR are identical; checked on 0.5B, 1.5B, 3B and 7B). It was removed
   in week 3 so the selector does not get the same method twice.
+- **p_true_empirical depends on the seed** with 10 samples per question when the model's judgments are
+  mixed: on Qwen2.5-0.5B the AUROC over 5 seed bases is 0.604 ± 0.035 (0.563-0.643; the main table's
+  seed 42 gives 0.643), on Qwen2.5-1.5B, whose judgments are consistent, 0.763 ± 0.005 (0.756-0.769);
+  `results/qwen{0.5b,1.5b}/triviaqa_200/analysis/p_true_empirical_seeds.json`
+  (`scripts/empirical_seed_spread.py`). Report it as mean ± sd, not one run.
+- **p_true_empirical allows 3 new tokens**, so families that restate the prompt before the option
+  (Qwen3, Llama) fail the parse check. A longer reply with a parser that looks for the option inside it
+  would fix this, but changes the method for every family (all results rerun): a follow-up.
+- **verbalized_2s on 0-100**: a reply "10" is read as 10 %, although Gemma sometimes seems to mean 10 out
+  of 10 (4 of its 20 replies). The rule is applied as asked; the reply is ambiguous.
+- **chat_groups ignores `chat_template_kwargs`** (`HFSelfEvaluator`), so Qwen3 gets its thinking template
+  there; the plugins use `plain_ab`, which has no template.

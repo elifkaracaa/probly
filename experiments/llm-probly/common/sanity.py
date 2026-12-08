@@ -69,4 +69,5 @@ def save_sanity(result: dict[str, Any], method: str, model_name: str, folder: st
     path = Path(folder) / f"{method}_{short}.json"
     with path.open("w") as f:
         json.dump({"method": method, "model": model_name, **result}, f, indent=2)
+        f.write("\n")
     return path

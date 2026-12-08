@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, cast
 from common import self_eval, verbalized
 from common.backends.base import GenerationParams
 from common.self_eval import (
+    backend_for,
     call_settings,
     empirical_p_true,
     judgment_params,
@@ -104,7 +105,9 @@ def test_verbalized_confidence_asks_in_a_chat_and_reads_the_reply():
         {"role": "user", "content": self_eval.ASK[100]},
     ]
     # the registry settings of the model, with the method's own length
-    assert params == GenerationParams(temperature=0.7, top_p=0.8, top_k=20, repetition_penalty=1.1, max_new_tokens=8)
+    assert params == GenerationParams(
+        temperature=0.7, top_p=0.8, top_k=20, repetition_penalty=1.1, max_new_tokens=8, num_samples=1
+    )
 
 
 def test_verbalized_confidence_without_a_number_is_failed():
@@ -134,7 +137,7 @@ def test_sampled_judgments_samples_the_true_false_prompt():
 def test_the_settings_ignore_a_runs_generation_overrides():
     # verbalized_params / judgment_params take only the model spec, so a run's temperature cannot reach them
     spec = cast("ModelSpec", SimpleNamespace(generation={}))
-    assert verbalized_params(spec) == GenerationParams(max_new_tokens=8)
+    assert verbalized_params(spec) == GenerationParams(max_new_tokens=8, num_samples=1)
     assert judgment_params(spec) == GenerationParams(temperature=1.0, max_new_tokens=3, num_samples=10)
 
 
@@ -142,3 +145,19 @@ def test_call_settings_record_the_parameters_and_what_the_backend_ignored():
     backend = cast("ModelBackend", FakeBackend())
     params = judgment_params(backend.spec)
     assert call_settings(backend, params) == {"generation_params": params.as_dict(), "ignored_params": ["top_k"]}
+
+
+def test_backend_for_keeps_a_backend_and_wraps_a_local_model(monkeypatch):
+    backend = FakeBackend()
+    assert backend_for(backend, None, "any") is backend  # a text-only backend is used as it is
+
+    class StubHFBackend:
+        def __init__(self, spec, model, tok) -> None:
+            self.spec, self.model, self.tok = spec, model, tok
+
+    monkeypatch.setattr("common.backends.hf.HFBackend", StubHFBackend)
+    wrapped = backend_for("model", "tok", "Qwen/Qwen2.5-0.5B-Instruct")
+    assert isinstance(wrapped, StubHFBackend)
+    assert (wrapped.spec.hf_id, wrapped.model, wrapped.tok) == ("Qwen/Qwen2.5-0.5B-Instruct", "model", "tok")
+    with pytest.raises(ValueError, match=r"no models\.yaml entry"):
+        backend_for("model", "tok", "someone/unknown-model")

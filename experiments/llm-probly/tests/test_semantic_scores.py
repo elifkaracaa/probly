@@ -17,6 +17,7 @@ from common.semantic_scores import (
     semantic_scores,
     semantic_scores_many,
 )
+from methods._cache_baselines import PROCESSED, field
 import pytest
 import torch
 
@@ -107,9 +108,9 @@ def test_helper_gives_the_benchmark_scores(model):
         settings = NliSettings(model=tag.removesuffix("+question"), use_question=tag.endswith("+question"))
         cache = nli_cache_path(ROOT / f"data/{model}/triviaqa_200.jsonl", settings)
         matrices = load_nli_cache(cache)["matrices"][:25]
+        key = field("samples_ll_mean", record.get("logprob_source", PROCESSED))  # what the record was made with
         helper = [
-            scores_from_matrix(m, r["samples"], r["samples_ll_mean"], settings=NLI)
-            for m, r in zip(matrices, rows, strict=True)
+            scores_from_matrix(m, r["samples"], r[key], settings=NLI) for m, r in zip(matrices, rows, strict=True)
         ]
         assert [h[name] for h in helper] == pytest.approx(record["uncertainty"][:25], abs=1e-5), (name, tag)
 
