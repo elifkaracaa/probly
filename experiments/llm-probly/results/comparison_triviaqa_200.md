@@ -8,7 +8,7 @@
 | qwen1.5b | 200 | 0.375 | float32 |
 | qwen3b | 200 | 0.485 | float32 |
 | qwen7b | 200 | 0.590 | float16 |
-| ollama-qwen0.5b | 200 | 0.175 | float32 |
+| ollama-qwen0.5b | 200 | 0.175 | server |
 | smollm2-1.7b | 200 | 0.360 | float32 |
 | qwen3-1.7b | 200 | 0.250 | float32 |
 | llama3.2-1b | 200 | 0.335 | float32 |

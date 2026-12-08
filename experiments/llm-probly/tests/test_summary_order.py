@@ -25,3 +25,11 @@ def test_every_registered_model_has_a_size_label():
     assert SIZE_LABEL["smollm2-1.7b"] == "1.7B"
     assert SIZE_LABEL["qwen0.5b"] == "0.5B"
     assert set(SIZE_LABEL) == set(load_models())
+
+
+def test_a_server_model_shows_server_instead_of_a_precision():
+    from common.summary import SERVER_PRECISION, shown_precision  # noqa: PLC0415
+
+    assert shown_precision("ollama-qwen0.5b", "float32") == SERVER_PRECISION  # the server decides (4-bit build)
+    assert shown_precision("qwen7b", "float16") == "float16"
+    assert shown_precision("not-registered", None) == "unknown"

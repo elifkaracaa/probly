@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING
 from common.data import cache_path, load_jsonl
 from common.io import RESULTS_ROOT
 from common.registry import REGISTRY
-from common.summary import model_key, summary_table
+from common.summary import model_key, shown_precision, summary_table
 from common.support import LEGEND, SEMANTIC_MODELS, load_records, matrix_table, open_checks, support_matrix
 from scripts.run_benchmark import add_registry_columns
 
@@ -140,14 +140,14 @@ def semantic_tag(run_dir: Path) -> str:
     return str(json.loads(path.read_text()).get("nli", ""))
 
 
-def run_settings(meta: dict) -> str:
+def run_settings(meta: dict, model: str = "") -> str:
     """Precision and device of a cache, for the overview table.
 
-    A text-only cache (a model behind a server, e.g. Ollama) has no local device and may have no
-    precision; it shows its backend instead.
+    A text-only cache (a model behind a server, e.g. Ollama) has no local device, and the server
+    decides its precision; it shows ``server`` and its backend instead.
     """
     settings, environment = meta.get("settings", {}), meta.get("environment", {})
-    precision = settings.get("precision") or "n/a"
+    precision = shown_precision(model, settings.get("precision")) if model else settings.get("precision") or "n/a"
     device = environment.get("device") or settings.get("backend") or "?"
     return f"{precision}, {device}"
 
@@ -160,7 +160,7 @@ def evaluate_run(model: str, dataset: str, n: int, results_root: Path = RESULTS_
     settings = "?"
     if meta_path.exists():
         meta = json.loads(meta_path.read_text())
-        settings = run_settings(meta)
+        settings = run_settings(meta, model)
     table = summary_table(rows, run=f"{dataset}_{n}", methods=(), results_root=results_root / model, n_boot=n_boot)
     table = add_registry_columns(table[table["status"] == "ok"].reset_index(drop=True))
     table = table.sort_values("auroc", ascending=False).reset_index(drop=True)

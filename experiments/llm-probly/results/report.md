@@ -1,6 +1,6 @@
 # LLM-probly benchmark report
 
-*Generated 2026-12-08 12:12 UTC by `python -m cli report` (1000 bootstrap rounds).*
+*Generated 2026-12-08 12:28 UTC by `python -m cli report` (1000 bootstrap rounds).*
 
 AUROC: how well the uncertainty separates wrong from right answers (0.5 = random, 1 = perfect).
 **vs best** compares every method with the run's best one by a paired bootstrap: *tied* means the 95 % interval of the AUROC difference contains 0, so the data cannot tell the two apart. **cost** is generation passes per question (1 = the greedy answer alone; registry, CONTRACT.md). ★ marks the pick: the cheapest method that is best or tied with the best. *Pick via API* only allows methods that need text or log-probabilities, which an OpenAI-compatible API returns. If the random reference is tied with the best method, no method beats random on that run.
@@ -13,7 +13,7 @@ AUROC: how well the uncertainty separates wrong from right answers (0.5 = random
 | qwen1.5b | triviaqa | 200 | 0.375 | float32, cpu | 19 | deberta-large | likelihood_mean | likelihood_mean |
 | qwen3b | triviaqa | 200 | 0.485 | float32, mps | 19 | deberta-large | p_true_zeroshot | p_true_zeroshot |
 | qwen7b | triviaqa | 200 | 0.590 | float16, mps | 19 | deberta-large | mean_token_entropy | msp |
-| ollama-qwen0.5b | triviaqa | 200 | 0.175 | float32, openai_compat | 8 |  | lexical_similarity | lexical_similarity |
+| ollama-qwen0.5b | triviaqa | 200 | 0.175 | server, openai_compat | 8 |  | lexical_similarity | lexical_similarity |
 | smollm2-1.7b | triviaqa | 200 | 0.360 | float32, mps | 19 | deberta-large | mean_token_entropy | likelihood_mean |
 | qwen3-1.7b | triviaqa | 200 | 0.250 | float32, cpu | 17 | deberta-large | msp | msp |
 | llama3.2-1b | triviaqa | 200 | 0.335 | float32, cpu | 17 | deberta-large | mean_token_entropy | likelihood_mean |
@@ -213,7 +213,7 @@ Accuracy 0.590, float16, mps.
 
 ## ollama-qwen0.5b/triviaqa_200
 
-Accuracy 0.175, float32, openai_compat.
+Accuracy 0.175, server, openai_compat.
 
 | method | family | access | cost | AUROC | 95 % interval | vs best | Δ AUROC [paired 95 %] | AURC | PRR | ECE | s / question (method) |
 |---|---|---|---|---|---|---|---|---|---|---|---|

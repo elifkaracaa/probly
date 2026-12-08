@@ -68,6 +68,28 @@ MODEL_ORDER = tuple(
 """Models of ``configs/registry/models.yaml``: the main family first, then the others, each smallest first."""
 
 
+SERVER_PRECISION = "server"
+"""Shown instead of a precision for a model behind a server: the server decides it (e.g. a 4-bit Ollama build)."""
+
+
+def shown_precision(model: str, recorded: str | None) -> str:
+    """The precision to show in tables: the recorded one, or ``"server"`` for a model behind a server.
+
+    Args:
+        model: Short model name.
+        recorded: The precision in the cache's meta file (``None`` if missing).
+
+    Returns:
+        E.g. ``"float16"``, ``"server"`` or ``"unknown"``.
+    """
+    try:
+        if get_model(model).backend != "hf":
+            return SERVER_PRECISION
+    except KeyError:
+        pass
+    return recorded or "unknown"
+
+
 def model_key(model: str) -> tuple[int, str]:
     """Sort key for models: ``MODEL_ORDER``, unknown names after them."""
     return (MODEL_ORDER.index(model), model) if model in MODEL_ORDER else (len(MODEL_ORDER), model)

@@ -73,7 +73,8 @@ wins over the file in `results/sanity/`.
 171 pairs have a result (19 methods x 9 Hugging Face models, plus the text-only methods of the
 Ollama model). Proved by the checks: **99 at level 2 (validated)** and 52 at level 1 (runs); none at
 level 3 yet, because no hand label check is recorded (`label_check:triviaqa`). Run `cli support`
-for the matrix.
+for the matrix. The numbers come from the committed files only: untracked local caches or records
+(e.g. old sanity runs) change them, so check `git status` first if `cli support` disagrees.
 
 - Level 2 on the four rescored Qwen caches (log-prob agreement recorded by `rescore_cache.py`) and
   on the new families where their checks are recorded; the semantic methods use the shared probe
