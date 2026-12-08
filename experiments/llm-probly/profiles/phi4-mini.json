@@ -407,7 +407,7 @@
           "ece_before": 0.2957,
           "ece_after": 0.1268
         },
-        "support_level": 1,
+        "support_level": 2,
         "support_ceiling": 3
       },
       "inf": {
@@ -470,7 +470,7 @@
           "ece_before": 0.2957,
           "ece_after": 0.1268
         },
-        "support_level": 1,
+        "support_level": 2,
         "support_ceiling": 3
       }
     },
@@ -786,5 +786,5 @@
   "cost_mode": "aware",
   "min_auroc_low": 0.5,
   "schema_version": 2,
-  "created_at": "2026-12-07T19:08:18+00:00"
+  "created_at": "2026-12-08T11:43:24+00:00"
 }
