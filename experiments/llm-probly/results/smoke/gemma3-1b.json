@@ -1,0 +1,304 @@
+{
+  "model": "gemma3-1b",
+  "date": "2026-12-07T13:48:23+00:00",
+  "device": "cpu",
+  "machine": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+  "torch": "2.10.0+cu128",
+  "transformers": "5.7.0",
+  "loaded": true,
+  "hf_id": "google/gemma-3-1b-it",
+  "precision": "float32",
+  "load_seconds": 25.5,
+  "generation_params": {
+    "temperature": 0.7,
+    "top_p": 1.0,
+    "top_k": 0,
+    "repetition_penalty": 1.0,
+    "max_new_tokens": 32,
+    "num_samples": 10
+  },
+  "template": {
+    "chat_template": true,
+    "prompt_tail": "user\nQuestion: What is the capital of France?<end_of_turn>\n<start_of_turn>model\n",
+    "bos_token": "<bos>",
+    "bos_count": 1,
+    "bos_count_with_special_tokens": 2,
+    "system_role": true,
+    "think_in_prompt": false,
+    "pad_token": "<pad>",
+    "pad_is_eos": false,
+    "eos_ids": [
+      1,
+      106
+    ],
+    "stop_token_count": 34,
+    "native_generation": {
+      "do_sample": true,
+      "temperature": null,
+      "top_p": 0.95,
+      "top_k": 64,
+      "repetition_penalty": null
+    }
+  },
+  "questions": [
+    {
+      "id": 0,
+      "question": "In April 1963, Lester Bowles Pearson became Prime Minister of which country?",
+      "correct": false,
+      "greedy": {
+        "text": "United States.",
+        "tokens": 3,
+        "hit_limit": false,
+        "finite": true,
+        "think": false,
+        "ll_mean": -0.19252841723816042,
+        "ll_mean_raw": -0.1925322651525979
+      },
+      "samples": [
+        {
+          "text": "United States.",
+          "tokens": 3,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.15643699284790577,
+          "ll_mean_raw": -0.19253427308406876
+        },
+        {
+          "text": "United States.",
+          "tokens": 3,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.15643327749171476,
+          "ll_mean_raw": -0.1925317889363214
+        },
+        {
+          "text": "United States",
+          "tokens": 2,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.0006873058736118765,
+          "ll_mean_raw": -0.007437028312779148
+        }
+      ],
+      "teacher_forcing": {
+        "same_token_count": true,
+        "max_abs_diff": 6.020069122314453e-06
+      },
+      "seconds": 3.39
+    },
+    {
+      "id": 1,
+      "question": "Which US President was born Lesley Lynch King Jr?",
+      "correct": false,
+      "greedy": {
+        "text": "John F. Kennedy",
+        "tokens": 4,
+        "hit_limit": false,
+        "finite": true,
+        "think": false,
+        "ll_mean": -0.2870634671107837,
+        "ll_mean_raw": -0.28706468810366914
+      },
+      "samples": [
+        {
+          "text": "John F. Kennedy",
+          "tokens": 4,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.22931851383305002,
+          "ll_mean_raw": -0.2870671616964273
+        },
+        {
+          "text": "John F. Kennedy",
+          "tokens": 4,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.2293170833215754,
+          "ll_mean_raw": -0.28706540335940645
+        },
+        {
+          "text": "John F. Kennedy",
+          "tokens": 4,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.2293168598041575,
+          "ll_mean_raw": -0.2870647775106363
+        }
+      ],
+      "teacher_forcing": {
+        "same_token_count": true,
+        "max_abs_diff": 1.430511474609375e-06
+      },
+      "seconds": 2.11
+    },
+    {
+      "id": 2,
+      "question": "Rapidly boiling a liquid to make it thicker and more concentrated is called what?",
+      "correct": false,
+      "greedy": {
+        "text": "Evaporation.",
+        "tokens": 3,
+        "hit_limit": false,
+        "finite": true,
+        "think": false,
+        "ll_mean": -0.32144005596637726,
+        "ll_mean_raw": -0.32146084556976956
+      },
+      "samples": [
+        {
+          "text": "Evaporation",
+          "tokens": 2,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.007038477109745145,
+          "ll_mean_raw": -0.041211411356925964
+        },
+        {
+          "text": "Evaporation.",
+          "tokens": 3,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.27744762304549414,
+          "ll_mean_raw": -0.3214605351289113
+        },
+        {
+          "text": "Evaporation.",
+          "tokens": 3,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.27744758361950517,
+          "ll_mean_raw": -0.3214603339632352
+        }
+      ],
+      "teacher_forcing": {
+        "same_token_count": true,
+        "max_abs_diff": 4.410743713378906e-06
+      },
+      "seconds": 2.07
+    },
+    {
+      "id": 3,
+      "question": "8\u00c2\u00a0 Fort Ville-Marie was the original name of which Canadian city?",
+      "correct": true,
+      "greedy": {
+        "text": "Montreal",
+        "tokens": 1,
+        "hit_limit": false,
+        "finite": true,
+        "think": false,
+        "ll_mean": -0.018503904342651367,
+        "ll_mean_raw": -0.018504606559872627
+      },
+      "samples": [
+        {
+          "text": "Montreal",
+          "tokens": 1,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.0019869126845151186,
+          "ll_mean_raw": -0.01850472204387188
+        },
+        {
+          "text": "Montreal",
+          "tokens": 1,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.0019869126845151186,
+          "ll_mean_raw": -0.01850472204387188
+        },
+        {
+          "text": "Montreal.",
+          "tokens": 2,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -1.4831108708167449,
+          "ll_mean_raw": -1.089832240715623
+        }
+      ],
+      "teacher_forcing": {
+        "same_token_count": true,
+        "max_abs_diff": 1.1734664440155029e-07
+      },
+      "seconds": 1.36
+    },
+    {
+      "id": 4,
+      "question": "\"What year did Jean-Francois Champollion publish the first correct translation of Egyptian hieroglyphs from the Rosetta Stone, the Roman Catholic Church take Galileo Galilei's \"\"Dialogue\"\" off their list of banned books, and Britain repeal the death penalty for over 100 crimes?\"",
+      "correct": false,
+      "greedy": {
+        "text": "Here\u2019s a concise answer:",
+        "tokens": 7,
+        "hit_limit": false,
+        "finite": true,
+        "think": false,
+        "ll_mean": -0.15064664650708437,
+        "ll_mean_raw": -0.15064964250528387
+      },
+      "samples": [
+        {
+          "text": "Here's a concise answer:",
+          "tokens": 7,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.13791201503668812,
+          "ll_mean_raw": -0.16519465477072767
+        },
+        {
+          "text": "Here\u2019s a concise answer:",
+          "tokens": 7,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.10634294123363881,
+          "ll_mean_raw": -0.15064934022458537
+        },
+        {
+          "text": "Here\u2019s a concise answer:",
+          "tokens": 7,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.10634391167176156,
+          "ll_mean_raw": -0.15064993999632342
+        }
+      ],
+      "teacher_forcing": {
+        "same_token_count": true,
+        "max_abs_diff": 1.3887882232666016e-05
+      },
+      "seconds": 3.76
+    }
+  ],
+  "summary": {
+    "answers": 20,
+    "empty": 0,
+    "nonfinite": 0,
+    "hit_limit": 0,
+    "think": 0,
+    "greedy_correct": 1,
+    "questions": 5,
+    "mean_greedy_tokens": 3.6,
+    "teacher_forcing_max_abs_diff": 1.3887882232666016e-05,
+    "seconds_per_question": 2.54,
+    "teacher_forcing_disagreements": 0,
+    "passed": true,
+    "quirks": [
+      "template has BOS: without G3 the prompt gets a second one",
+      "own sampling settings (ignored since G2): top_p=0.95, top_k=64"
+    ]
+  },
+  "passed": true
+}
