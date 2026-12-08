@@ -1,0 +1,55 @@
+{
+  "cache": "triviaqa_200.jsonl",
+  "model": "qwen3b",
+  "generation_mismatch": {},
+  "rows": 200,
+  "greedy_token_count_mismatch": 0,
+  "sample_token_count_mismatch": 0,
+  "sample_token_count_unknown": 686,
+  "greedy_ll_mean": {
+    "n": 200,
+    "mean_raw": -0.316464,
+    "mean_processed": -0.313173,
+    "mean_raw_minus_processed": -0.003291,
+    "mean_abs_diff": 0.013257,
+    "max_abs_diff": 0.162947,
+    "spearman": 0.992895
+  },
+  "greedy_ll_sum": {
+    "n": 200,
+    "mean_raw": -1.53676,
+    "mean_processed": -1.506389,
+    "mean_raw_minus_processed": -0.030371,
+    "mean_abs_diff": 0.114501,
+    "max_abs_diff": 3.501846,
+    "spearman": 0.990156
+  },
+  "greedy_mean_token_entropy": {
+    "n": 200,
+    "mean_raw": 0.78252,
+    "mean_processed": 0.792591,
+    "mean_raw_minus_processed": -0.010071,
+    "mean_abs_diff": 0.016669,
+    "max_abs_diff": 0.200044,
+    "spearman": 0.997837
+  },
+  "samples_ll_mean": {
+    "n": 2000,
+    "mean_raw": -0.401303,
+    "mean_processed": -0.235756,
+    "mean_raw_minus_processed": -0.165546,
+    "mean_abs_diff": 0.16832,
+    "max_abs_diff": 7.937335,
+    "spearman": 0.921004
+  },
+  "token_count_mismatch_examples": [],
+  "logprob_agreement": {
+    "questions": 5,
+    "compared": 5,
+    "token_count_mismatch": 0,
+    "same_greedy_text_as_cache": 5,
+    "max_abs_diff": 6.490945816040039e-05,
+    "tolerance": 0.0001,
+    "passed": true
+  }
+}
