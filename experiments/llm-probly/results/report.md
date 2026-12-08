@@ -1,6 +1,6 @@
 # LLM-probly benchmark report
 
-*Generated 2026-12-08 11:12 UTC by `python -m cli report` (1000 bootstrap rounds).*
+*Generated 2026-12-08 11:38 UTC by `python -m cli report` (1000 bootstrap rounds).*
 
 AUROC: how well the uncertainty separates wrong from right answers (0.5 = random, 1 = perfect).
 **vs best** compares every method with the run's best one by a paired bootstrap: *tied* means the 95 % interval of the AUROC difference contains 0, so the data cannot tell the two apart. **cost** is generation passes per question (1 = the greedy answer alone; registry, CONTRACT.md). ★ marks the pick: the cheapest method that is best or tied with the best. *Pick via API* only allows methods that need text or log-probabilities, which an OpenAI-compatible API returns. If the random reference is tied with the best method, no method beats random on that run.
@@ -31,20 +31,20 @@ AUROC: how well the uncertainty separates wrong from right answers (0.5 = random
 
 | method | family | access | cost | qwen0.5b | qwen1.5b | qwen3b | qwen7b | ollama-qwen0.5b | smollm2-1.7b | qwen3-1.7b | llama3.2-1b | gemma3-1b | phi4-mini |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| msp | baseline | logprobs | 1 | 0.684 | 0.751 | 0.753 | 0.824 |  | 0.795 | 0.794 | 0.730 | **0.770** | 0.827 |
-| likelihood_mean | baseline | logprobs | 1 | **0.794** | 0.799 | 0.786 | 0.817 |  | 0.809 | 0.757 | 0.798 | 0.742 | 0.846 |
-| mean_token_entropy | baseline | white_box | 1 | 0.778 | 0.797 | 0.817 | 0.833 |  | **0.816** | 0.763 | **0.807** | 0.746 | 0.845 |
+| msp | baseline | logprobs | 1 | 0.684 | 0.751 | 0.756 | 0.819 |  | 0.795 | 0.794 | 0.730 | **0.770** | 0.827 |
+| likelihood_mean | baseline | logprobs | 1 | **0.794** | 0.799 | 0.780 | 0.814 |  | 0.809 | 0.757 | 0.798 | 0.742 | 0.846 |
+| mean_token_entropy | baseline | white_box | 1 | 0.778 | 0.797 | 0.814 | 0.832 |  | **0.816** | 0.763 | **0.807** | 0.746 | 0.845 |
 | dummy_random | baseline | text_only | 1 | 0.567 | 0.521 | 0.500 | 0.560 |  | 0.525 | 0.542 | 0.581 | 0.522 | 0.496 |
 | lexical_similarity | agreement | text_only | 11 | 0.757 | 0.752 | 0.757 | 0.735 | 0.694 | 0.796 | 0.775 | 0.781 | 0.758 | 0.846 |
 | discrete_semantic_entropy | agreement | text_only | 12 | 0.751 | 0.779 | 0.765 | 0.729 | 0.758 | 0.783 | 0.765 | 0.759 | 0.740 | 0.848 |
-| semantic_entropy | agreement | logprobs | 12 | 0.741 | 0.780 | 0.761 | 0.729 |  | 0.771 | 0.753 | 0.764 | 0.743 | 0.844 |
+| semantic_entropy | agreement | logprobs | 12 | 0.741 | 0.780 | 0.762 | 0.729 |  | 0.771 | 0.753 | 0.764 | 0.743 | 0.844 |
 | num_semantic_sets | agreement | text_only | 12 | 0.759 | 0.775 | 0.765 | 0.732 | 0.753 | 0.779 | 0.775 | 0.754 | 0.731 | 0.843 |
 | eig_val_laplacian | agreement | text_only | 12 | 0.758 | 0.784 | 0.752 | 0.740 | 0.753 | 0.776 | 0.779 | 0.747 | 0.760 | 0.854 |
 | deg_mat | agreement | text_only | 12 | 0.751 | 0.779 | 0.751 | 0.731 | 0.754 | 0.785 | 0.770 | 0.757 | 0.768 | 0.850 |
 | eccentricity | agreement | text_only | 12 | 0.753 | 0.746 | 0.737 | 0.733 | 0.717 | 0.788 | 0.784 | 0.765 | 0.768 | 0.825 |
 | largest_cluster_share | agreement | text_only | 12 | 0.738 | 0.777 | 0.758 | 0.728 | **0.759** | 0.766 | 0.753 | 0.760 | 0.742 | 0.847 |
 | greedy_cluster_share | agreement | text_only | 12 | 0.758 | 0.770 | 0.761 | 0.718 | 0.754 | 0.763 | 0.758 | 0.759 | 0.735 | 0.852 |
-| cocoa_msp | hybrid | logprobs | 12 | 0.722 | 0.755 | 0.737 | 0.733 |  | 0.794 | 0.779 | 0.743 | 0.763 | 0.837 |
+| cocoa_msp | hybrid | logprobs | 12 | 0.722 | 0.755 | 0.735 | 0.733 |  | 0.794 | 0.779 | 0.743 | 0.763 | 0.837 |
 | cocoa_p_true | hybrid | logprobs | 13 | 0.734 | **0.833** | 0.786 | 0.752 |  | 0.789 | 0.832 | 0.755 | 0.752 | **0.879** |
 | p_true_zeroshot | self_eval | logprobs | 2 | 0.669 | 0.825 | **0.877** | **0.870** |  | 0.606 | **0.845** | 0.555 | 0.671 | 0.841 |
 | p_true_brainstorm | self_eval | logprobs | 12 | 0.685 | 0.806 | 0.820 | 0.845 |  | 0.633 | 0.799 | 0.550 | 0.555 | 0.877 |
@@ -57,32 +57,32 @@ Levels: 0 not run, 1 runs, 2 validated, 3 benchmarked (docs/support.md). The fir
 
 | method | qwen0.5b | qwen1.5b | qwen3b | qwen7b | ollama-qwen0.5b | smollm2-1.7b | qwen3-1.7b | llama3.2-1b | gemma3-1b | phi4-mini |
 |---|---|---|---|---|---|---|---|---|---|---|
-| msp | 2 (3) | 2 (3) | 0 | 0 | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
-| likelihood_mean | 2 (3) | 2 (3) | 0 | 0 | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
-| mean_token_entropy | 2 (3) | 2 (3) | 0 | 0 | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
-| dummy_random | 1 (3) | 1 (3) | 0 | 0 | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
-| lexical_similarity | 1 (3) | 1 (3) | 0 | 0 | 1 (3) | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
-| discrete_semantic_entropy | 2 (3) | 2 (3) | 0 | 0 | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
-| semantic_entropy | 2 (3) | 2 (3) | 0 | 0 | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
-| num_semantic_sets | 2 (3) | 2 (3) | 0 | 0 | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
-| eig_val_laplacian | 2 (3) | 2 (3) | 0 | 0 | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
-| deg_mat | 2 (3) | 2 (3) | 0 | 0 | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
-| eccentricity | 2 (3) | 2 (3) | 0 | 0 | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
+| msp | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
+| likelihood_mean | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
+| mean_token_entropy | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
+| dummy_random | 1 (3) | 1 (3) | 1 (3) | 1 (3) | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
+| lexical_similarity | 1 (3) | 1 (3) | 1 (3) | 1 (3) | 1 (3) | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
+| discrete_semantic_entropy | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
+| semantic_entropy | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
+| num_semantic_sets | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
+| eig_val_laplacian | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
+| deg_mat | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
+| eccentricity | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
 | decomposed_semantic_entropy | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| largest_cluster_share | 2 (3) | 2 (3) | 0 | 0 | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
-| greedy_cluster_share | 2 (3) | 2 (3) | 0 | 0 | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
-| cocoa_msp | 2 (3) | 2 (3) | 0 | 0 | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
-| cocoa_p_true | 1 | 1 (3) | 0 | 0 | 0 | 0 | 1 (3) | 1 | 1 (3) | 1 (3) |
-| p_true_zeroshot | 1 | 2 (3) | 0 | 0 | 0 | 0 | 2 (3) | 1 | 2 (3) | 2 (3) |
-| p_true_brainstorm | 2 (3) | 2 (3) | 0 | 0 | 0 | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
-| p_true_empirical | 1 | 2 (3) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| verbalized_2s | 2 (3) | 2 (3) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| largest_cluster_share | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
+| greedy_cluster_share | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
+| cocoa_msp | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 0 | 1 (3) | 1 (3) | 1 (3) | 1 (3) |
+| cocoa_p_true | 1 | 1 (3) | 1 (3) | 1 (3) | 0 | 0 | 1 (3) | 1 | 1 (3) | 1 (3) |
+| p_true_zeroshot | 1 | 2 (3) | 1 (3) | 1 (3) | 0 | 0 | 2 (3) | 1 | 2 (3) | 2 (3) |
+| p_true_brainstorm | 2 (3) | 2 (3) | 1 (3) | 1 (3) | 0 | 0 | 2 (3) | 2 (3) | 2 (3) | 2 (3) |
+| p_true_empirical | 1 | 2 (3) | 2 (3) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| verbalized_2s | 2 (3) | 2 (3) | 2 (3) | 2 (3) | 0 | 0 | 0 | 0 | 0 | 0 |
 
 Checks not passed yet:
 
-- level 1: meta_v3 (fail): 57 pairs
+- level 1: meta_v3 (fail): 19 pairs
 - level 1: failed_share (fail): 1 pairs
-- level 2: logprob_agreement (pending): 35 pairs
+- level 2: logprob_agreement (pending): 25 pairs
 - level 2: correctness (pending): 19 pairs
 - level 2: coverage (pending): 9 pairs
 - level 2: sanity_auroc (pending): 9 pairs
@@ -168,20 +168,20 @@ Accuracy 0.485, float32, mps.
 | p_true_zeroshot ★ | self_eval | logprobs | 2 | 0.877 | [0.830, 0.921] | best |  | 0.262 | 0.793 | 0.176 | 0.24 |
 | p_true_brainstorm | self_eval | logprobs | 12 | 0.820 | [0.764, 0.873] | worse | -0.057 [-0.107, -0.012] | 0.299 | 0.689 | 0.259 | 0.47 |
 | p_true_empirical | self_eval | text_only | 11 | 0.820 | [0.764, 0.872] | worse | -0.057 [-0.094, -0.022] | 0.304 | 0.619 | 0.198 | 2.79 |
-| mean_token_entropy | baseline | white_box | 1 | 0.817 | [0.757, 0.871] | worse | -0.061 [-0.123, -0.000] | 0.299 | 0.684 |  | 0.00 |
-| likelihood_mean | baseline | logprobs | 1 | 0.786 | [0.719, 0.843] | worse | -0.091 [-0.156, -0.027] | 0.321 | 0.631 |  | 0.00 |
+| mean_token_entropy | baseline | white_box | 1 | 0.814 | [0.752, 0.868] | worse | -0.063 [-0.127, -0.003] | 0.301 | 0.681 |  | 0.00 |
 | cocoa_p_true | hybrid | logprobs | 13 | 0.786 | [0.721, 0.848] | worse | -0.091 [-0.150, -0.030] | 0.347 | 0.490 |  | 0.24 |
+| likelihood_mean | baseline | logprobs | 1 | 0.780 | [0.716, 0.836] | worse | -0.097 [-0.167, -0.030] | 0.324 | 0.626 |  | 0.00 |
 | discrete_semantic_entropy | agreement | text_only | 12 | 0.765 | [0.703, 0.823] | worse | -0.112 [-0.173, -0.052] | 0.353 | 0.467 |  | 0.00 |
 | num_semantic_sets | agreement | text_only | 12 | 0.765 | [0.702, 0.821] | worse | -0.112 [-0.175, -0.053] | 0.353 | 0.467 |  | 0.00 |
-| semantic_entropy | agreement | logprobs | 12 | 0.761 | [0.699, 0.819] | worse | -0.116 [-0.176, -0.057] | 0.355 | 0.463 |  | 0.13 |
+| semantic_entropy | agreement | logprobs | 12 | 0.762 | [0.699, 0.820] | worse | -0.115 [-0.176, -0.056] | 0.354 | 0.464 |  | 0.00 |
 | greedy_cluster_share | agreement | text_only | 12 | 0.761 | [0.697, 0.818] | worse | -0.117 [-0.178, -0.056] | 0.354 | 0.464 |  | 0.00 |
 | largest_cluster_share | agreement | text_only | 12 | 0.758 | [0.696, 0.817] | worse | -0.119 [-0.183, -0.059] | 0.355 | 0.460 |  | 0.00 |
 | lexical_similarity | agreement | text_only | 11 | 0.757 | [0.692, 0.816] | worse | -0.121 [-0.189, -0.056] | 0.363 | 0.457 |  | 0.00 |
-| msp | baseline | logprobs | 1 | 0.753 | [0.682, 0.818] | worse | -0.124 [-0.195, -0.055] | 0.342 | 0.573 |  | 0.00 |
+| msp | baseline | logprobs | 1 | 0.756 | [0.685, 0.820] | worse | -0.121 [-0.192, -0.050] | 0.342 | 0.580 |  | 0.00 |
 | eig_val_laplacian | agreement | text_only | 12 | 0.752 | [0.686, 0.815] | worse | -0.125 [-0.192, -0.058] | 0.365 | 0.447 |  | 0.00 |
 | deg_mat | agreement | text_only | 12 | 0.751 | [0.683, 0.815] | worse | -0.126 [-0.196, -0.056] | 0.366 | 0.445 |  | 0.00 |
 | eccentricity | agreement | text_only | 12 | 0.737 | [0.666, 0.804] | worse | -0.140 [-0.210, -0.071] | 0.373 | 0.433 |  | 0.00 |
-| cocoa_msp | hybrid | logprobs | 12 | 0.737 | [0.667, 0.804] | worse | -0.140 [-0.212, -0.069] | 0.370 | 0.433 |  | 0.00 |
+| cocoa_msp | hybrid | logprobs | 12 | 0.735 | [0.666, 0.801] | worse | -0.143 [-0.214, -0.070] | 0.372 | 0.430 |  | 0.00 |
 | verbalized_2s | self_eval | text_only | 2 | 0.713 | [0.659, 0.766] | worse | -0.164 [-0.223, -0.103] | 0.395 | 0.350 | 0.412 | 0.70 |
 | dummy_random | baseline | text_only | 1 | 0.500 | [0.417, 0.584] | worse | -0.378 [-0.473, -0.286] | 0.504 | 0.093 |  | 0.00 |
 
@@ -193,20 +193,20 @@ Accuracy 0.590, float16, mps.
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | p_true_zeroshot | self_eval | logprobs | 2 | 0.870 | [0.815, 0.920] | best |  | 0.189 | 0.767 | 0.220 | 0.34 |
 | p_true_brainstorm | self_eval | logprobs | 12 | 0.845 | [0.785, 0.896] | tied | -0.025 [-0.075, +0.019] | 0.196 | 0.693 | 0.255 | 0.68 |
-| mean_token_entropy ★ | baseline | white_box | 1 | 0.833 | [0.772, 0.885] | tied | -0.037 [-0.104, +0.026] | 0.204 | 0.724 |  | 0.00 |
-| msp | baseline | logprobs | 1 | 0.824 | [0.764, 0.877] | tied | -0.046 [-0.115, +0.026] | 0.207 | 0.719 |  | 0.00 |
-| likelihood_mean | baseline | logprobs | 1 | 0.817 | [0.752, 0.871] | tied | -0.053 [-0.120, +0.015] | 0.209 | 0.704 |  | 0.00 |
+| mean_token_entropy ★ | baseline | white_box | 1 | 0.832 | [0.771, 0.885] | tied | -0.038 [-0.106, +0.024] | 0.207 | 0.719 |  | 0.00 |
+| msp | baseline | logprobs | 1 | 0.819 | [0.757, 0.871] | tied | -0.051 [-0.120, +0.023] | 0.210 | 0.709 |  | 0.00 |
+| likelihood_mean | baseline | logprobs | 1 | 0.814 | [0.749, 0.870] | tied | -0.056 [-0.124, +0.015] | 0.212 | 0.697 |  | 0.00 |
 | p_true_empirical | self_eval | text_only | 11 | 0.790 | [0.732, 0.851] | worse | -0.080 [-0.127, -0.036] | 0.240 | 0.531 | 0.193 | 5.85 |
 | cocoa_p_true | hybrid | logprobs | 13 | 0.752 | [0.685, 0.816] | worse | -0.118 [-0.190, -0.040] | 0.272 | 0.432 |  | 0.34 |
 | eig_val_laplacian | agreement | text_only | 12 | 0.740 | [0.671, 0.807] | worse | -0.131 [-0.210, -0.047] | 0.274 | 0.420 |  | 0.00 |
 | lexical_similarity | agreement | text_only | 11 | 0.735 | [0.668, 0.800] | worse | -0.136 [-0.213, -0.052] | 0.275 | 0.418 |  | 0.00 |
 | verbalized_2s | self_eval | text_only | 2 | 0.734 | [0.672, 0.796] | worse | -0.137 [-0.202, -0.070] | 0.279 | 0.409 | 0.320 | 0.91 |
+| cocoa_msp | hybrid | logprobs | 12 | 0.733 | [0.664, 0.798] | worse | -0.137 [-0.215, -0.053] | 0.277 | 0.414 |  | 0.00 |
 | eccentricity | agreement | text_only | 12 | 0.733 | [0.662, 0.799] | worse | -0.137 [-0.217, -0.052] | 0.278 | 0.405 |  | 0.00 |
-| cocoa_msp | hybrid | logprobs | 12 | 0.733 | [0.663, 0.798] | worse | -0.137 [-0.216, -0.053] | 0.278 | 0.414 |  | 0.00 |
 | num_semantic_sets | agreement | text_only | 12 | 0.732 | [0.670, 0.793] | worse | -0.139 [-0.211, -0.067] | 0.274 | 0.394 |  | 0.00 |
 | deg_mat | agreement | text_only | 12 | 0.731 | [0.663, 0.796] | worse | -0.140 [-0.219, -0.056] | 0.279 | 0.411 |  | 0.00 |
+| semantic_entropy | agreement | logprobs | 12 | 0.729 | [0.666, 0.788] | worse | -0.141 [-0.216, -0.070] | 0.274 | 0.392 |  | 0.00 |
 | discrete_semantic_entropy | agreement | text_only | 12 | 0.729 | [0.667, 0.789] | worse | -0.141 [-0.215, -0.071] | 0.275 | 0.391 |  | 0.00 |
-| semantic_entropy | agreement | logprobs | 12 | 0.729 | [0.667, 0.790] | worse | -0.141 [-0.215, -0.070] | 0.274 | 0.391 |  | 0.06 |
 | largest_cluster_share | agreement | text_only | 12 | 0.728 | [0.664, 0.787] | worse | -0.143 [-0.219, -0.072] | 0.275 | 0.390 |  | 0.00 |
 | greedy_cluster_share | agreement | text_only | 12 | 0.718 | [0.651, 0.777] | worse | -0.152 [-0.229, -0.078] | 0.279 | 0.374 |  | 0.00 |
 | dummy_random | baseline | text_only | 1 | 0.560 | [0.477, 0.637] | worse | -0.311 [-0.414, -0.208] | 0.372 | 0.168 |  | 0.00 |
