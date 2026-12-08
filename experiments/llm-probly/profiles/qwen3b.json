@@ -12,8 +12,8 @@
     "cost": 2.0,
     "parameters": {},
     "probability": true,
-    "support_level": 0,
-    "support_ceiling": 0
+    "support_level": 1,
+    "support_ceiling": 3
   },
   "reason": "p_true_zeroshot has the highest AUROC (0.901); the tied methods are not cheaper.",
   "calibration_metrics": {
@@ -81,12 +81,12 @@
       "prr_high": 0.9305
     },
     "p_true_empirical": {
-      "auroc": 0.8848,
-      "auroc_low": 0.8171,
-      "auroc_high": 0.946,
-      "prr": 0.7634,
-      "prr_low": 0.6189,
-      "prr_high": 0.9082
+      "auroc": 0.8543,
+      "auroc_low": 0.7812,
+      "auroc_high": 0.9225,
+      "prr": 0.7036,
+      "prr_low": 0.5279,
+      "prr_high": 0.8625
     },
     "p_true_brainstorm": {
       "auroc": 0.8197,
@@ -234,76 +234,76 @@
           "ece_before": 0.403,
           "ece_after": 0.0689
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 2,
+        "support_ceiling": 3
       },
       "11": {
         "method": "p_true_empirical",
         "cost": 11.0,
-        "auroc": 0.8848,
+        "auroc": 0.8543,
         "probability": true,
         "calibration": {
           "type": "platt",
           "parameters": {
-            "a": 3.6667866650505756,
-            "b": -1.806722181664609
+            "a": 3.3228627402619955,
+            "b": -1.588237445841538
           },
-          "ece_before": 0.223,
-          "ece_after": 0.0885
+          "ece_before": 0.244,
+          "ece_after": 0.0991
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 2,
+        "support_ceiling": 3
       },
       "12": {
         "method": "p_true_empirical",
         "cost": 11.0,
-        "auroc": 0.8848,
+        "auroc": 0.8543,
         "probability": true,
         "calibration": {
           "type": "platt",
           "parameters": {
-            "a": 3.6667866650505756,
-            "b": -1.806722181664609
+            "a": 3.3228627402619955,
+            "b": -1.588237445841538
           },
-          "ece_before": 0.223,
-          "ece_after": 0.0885
+          "ece_before": 0.244,
+          "ece_after": 0.0991
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 2,
+        "support_ceiling": 3
       },
       "13": {
         "method": "p_true_empirical",
         "cost": 11.0,
-        "auroc": 0.8848,
+        "auroc": 0.8543,
         "probability": true,
         "calibration": {
           "type": "platt",
           "parameters": {
-            "a": 3.6667866650505756,
-            "b": -1.806722181664609
+            "a": 3.3228627402619955,
+            "b": -1.588237445841538
           },
-          "ece_before": 0.223,
-          "ece_after": 0.0885
+          "ece_before": 0.244,
+          "ece_after": 0.0991
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 2,
+        "support_ceiling": 3
       },
       "inf": {
         "method": "p_true_empirical",
         "cost": 11.0,
-        "auroc": 0.8848,
+        "auroc": 0.8543,
         "probability": true,
         "calibration": {
           "type": "platt",
           "parameters": {
-            "a": 3.6667866650505756,
-            "b": -1.806722181664609
+            "a": 3.3228627402619955,
+            "b": -1.588237445841538
           },
-          "ece_before": 0.223,
-          "ece_after": 0.0885
+          "ece_before": 0.244,
+          "ece_after": 0.0991
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 2,
+        "support_ceiling": 3
       }
     },
     "logprobs": {
@@ -321,8 +321,8 @@
           "ece_before": null,
           "ece_after": 0.1232
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 2,
+        "support_ceiling": 3
       },
       "2": {
         "method": "p_true_zeroshot",
@@ -368,8 +368,8 @@
           "ece_before": 0.2188,
           "ece_after": 0.1026
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 1,
+        "support_ceiling": 3
       },
       "11": {
         "method": "p_true_zeroshot",
@@ -415,8 +415,8 @@
           "ece_before": 0.2188,
           "ece_after": 0.1026
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 1,
+        "support_ceiling": 3
       },
       "12": {
         "method": "p_true_zeroshot",
@@ -462,8 +462,8 @@
           "ece_before": 0.2188,
           "ece_after": 0.1026
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 1,
+        "support_ceiling": 3
       },
       "13": {
         "method": "p_true_zeroshot",
@@ -509,8 +509,8 @@
           "ece_before": 0.2188,
           "ece_after": 0.1026
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 1,
+        "support_ceiling": 3
       },
       "inf": {
         "method": "p_true_zeroshot",
@@ -556,8 +556,8 @@
           "ece_before": 0.2188,
           "ece_after": 0.1026
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 1,
+        "support_ceiling": 3
       }
     },
     "white_box": {
@@ -575,8 +575,8 @@
           "ece_before": null,
           "ece_after": 0.106
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 2,
+        "support_ceiling": 3
       },
       "2": {
         "method": "p_true_zeroshot",
@@ -622,8 +622,8 @@
           "ece_before": 0.2188,
           "ece_after": 0.1026
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 1,
+        "support_ceiling": 3
       },
       "11": {
         "method": "p_true_zeroshot",
@@ -669,8 +669,8 @@
           "ece_before": 0.2188,
           "ece_after": 0.1026
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 1,
+        "support_ceiling": 3
       },
       "12": {
         "method": "p_true_zeroshot",
@@ -716,8 +716,8 @@
           "ece_before": 0.2188,
           "ece_after": 0.1026
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 1,
+        "support_ceiling": 3
       },
       "13": {
         "method": "p_true_zeroshot",
@@ -763,8 +763,8 @@
           "ece_before": 0.2188,
           "ece_after": 0.1026
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 1,
+        "support_ceiling": 3
       },
       "inf": {
         "method": "p_true_zeroshot",
@@ -810,13 +810,13 @@
           "ece_before": 0.2188,
           "ece_after": 0.1026
         },
-        "support_level": 0,
-        "support_ceiling": 0
+        "support_level": 1,
+        "support_ceiling": 3
       }
     }
   },
   "cost_mode": "aware",
   "min_auroc_low": 0.5,
   "schema_version": 2,
-  "created_at": "2026-12-06T12:27:20+00:00"
+  "created_at": "2026-12-08T11:41:58+00:00"
 }
