@@ -130,6 +130,7 @@ models:
 
   # Text-only backend (plan section 4.4): a local Ollama server, no Hugging Face weights.
   ollama-qwen0.5b:
+    status: benchmarked
     backend: openai_compat
     model_id: qwen2.5:0.5b
     endpoint: http://localhost:11434/v1

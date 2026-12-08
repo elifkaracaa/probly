@@ -1,0 +1,332 @@
+{
+  "model": "ollama-qwen0.5b",
+  "model_id": "qwen2.5:0.5b",
+  "dataset": "triviaqa",
+  "n_questions": 200,
+  "split_seed": 0,
+  "calibration_size": 100,
+  "method": {
+    "name": "greedy_cluster_share",
+    "family": "agreement",
+    "access": "text_only",
+    "cost": 12.0,
+    "parameters": {},
+    "probability": false,
+    "support_level": 2,
+    "support_ceiling": 3
+  },
+  "reason": "greedy_cluster_share has the highest AUROC (0.797); the tied methods are not cheaper.",
+  "calibration_metrics": {
+    "auroc": 0.7967,
+    "auroc_low": 0.6832,
+    "auroc_high": 0.8865,
+    "prr": 0.4883,
+    "prr_low": 0.2383,
+    "prr_high": 0.7053
+  },
+  "held_out_metrics": {
+    "auroc": 0.7055,
+    "auroc_low": 0.5652,
+    "auroc_high": 0.8394,
+    "prr": 0.3578,
+    "prr_low": 0.0967,
+    "prr_high": 0.6084
+  },
+  "calibration": {
+    "type": "platt",
+    "parameters": {
+      "a": 3.063665049401615,
+      "b": -0.13814039069071762
+    },
+    "ece_before": null,
+    "ece_after": 0.0209
+  },
+  "candidates": {
+    "greedy_cluster_share": {
+      "auroc": 0.7967,
+      "auroc_low": 0.6832,
+      "auroc_high": 0.8865,
+      "prr": 0.4883,
+      "prr_low": 0.2383,
+      "prr_high": 0.7053
+    },
+    "deg_mat": {
+      "auroc": 0.7852,
+      "auroc_low": 0.6679,
+      "auroc_high": 0.8828,
+      "prr": 0.4757,
+      "prr_low": 0.228,
+      "prr_high": 0.7058
+    },
+    "eig_val_laplacian": {
+      "auroc": 0.7825,
+      "auroc_low": 0.6628,
+      "auroc_high": 0.8759,
+      "prr": 0.466,
+      "prr_low": 0.2291,
+      "prr_high": 0.6975
+    },
+    "largest_cluster_share": {
+      "auroc": 0.7551,
+      "auroc_low": 0.6251,
+      "auroc_high": 0.8594,
+      "prr": 0.4705,
+      "prr_low": 0.2023,
+      "prr_high": 0.6921
+    },
+    "discrete_semantic_entropy": {
+      "auroc": 0.7473,
+      "auroc_low": 0.6126,
+      "auroc_high": 0.855,
+      "prr": 0.4585,
+      "prr_low": 0.1856,
+      "prr_high": 0.6719
+    },
+    "num_semantic_sets": {
+      "auroc": 0.7432,
+      "auroc_low": 0.6074,
+      "auroc_high": 0.8498,
+      "prr": 0.4467,
+      "prr_low": 0.1889,
+      "prr_high": 0.6649
+    },
+    "eccentricity": {
+      "auroc": 0.7287,
+      "auroc_low": 0.5938,
+      "auroc_high": 0.8484,
+      "prr": 0.3977,
+      "prr_low": 0.1449,
+      "prr_high": 0.6551
+    },
+    "lexical_similarity": {
+      "auroc": 0.6701,
+      "auroc_low": 0.5205,
+      "auroc_high": 0.8029,
+      "prr": 0.3697,
+      "prr_low": 0.077,
+      "prr_high": 0.6202
+    }
+  },
+  "tiers": {
+    "text_only": {
+      "1": null,
+      "2": null,
+      "11": {
+        "method": "lexical_similarity",
+        "cost": 11.0,
+        "auroc": 0.6701,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 2.528859254160903,
+            "b": 2.7259983792664486
+          },
+          "ece_before": null,
+          "ece_after": 0.0389
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "12": {
+        "method": "greedy_cluster_share",
+        "cost": 12.0,
+        "auroc": 0.7967,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 3.063665049401615,
+            "b": -0.13814039069071762
+          },
+          "ece_before": null,
+          "ece_after": 0.0209
+        },
+        "support_level": 2,
+        "support_ceiling": 3
+      },
+      "13": {
+        "method": "greedy_cluster_share",
+        "cost": 12.0,
+        "auroc": 0.7967,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 3.063665049401615,
+            "b": -0.13814039069071762
+          },
+          "ece_before": null,
+          "ece_after": 0.0209
+        },
+        "support_level": 2,
+        "support_ceiling": 3
+      },
+      "inf": {
+        "method": "greedy_cluster_share",
+        "cost": 12.0,
+        "auroc": 0.7967,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 3.063665049401615,
+            "b": -0.13814039069071762
+          },
+          "ece_before": null,
+          "ece_after": 0.0209
+        },
+        "support_level": 2,
+        "support_ceiling": 3
+      }
+    },
+    "logprobs": {
+      "1": null,
+      "2": null,
+      "11": {
+        "method": "lexical_similarity",
+        "cost": 11.0,
+        "auroc": 0.6701,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 2.528859254160903,
+            "b": 2.7259983792664486
+          },
+          "ece_before": null,
+          "ece_after": 0.0389
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "12": {
+        "method": "greedy_cluster_share",
+        "cost": 12.0,
+        "auroc": 0.7967,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 3.063665049401615,
+            "b": -0.13814039069071762
+          },
+          "ece_before": null,
+          "ece_after": 0.0209
+        },
+        "support_level": 2,
+        "support_ceiling": 3
+      },
+      "13": {
+        "method": "greedy_cluster_share",
+        "cost": 12.0,
+        "auroc": 0.7967,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 3.063665049401615,
+            "b": -0.13814039069071762
+          },
+          "ece_before": null,
+          "ece_after": 0.0209
+        },
+        "support_level": 2,
+        "support_ceiling": 3
+      },
+      "inf": {
+        "method": "greedy_cluster_share",
+        "cost": 12.0,
+        "auroc": 0.7967,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 3.063665049401615,
+            "b": -0.13814039069071762
+          },
+          "ece_before": null,
+          "ece_after": 0.0209
+        },
+        "support_level": 2,
+        "support_ceiling": 3
+      }
+    },
+    "white_box": {
+      "1": null,
+      "2": null,
+      "11": {
+        "method": "lexical_similarity",
+        "cost": 11.0,
+        "auroc": 0.6701,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 2.528859254160903,
+            "b": 2.7259983792664486
+          },
+          "ece_before": null,
+          "ece_after": 0.0389
+        },
+        "support_level": 1,
+        "support_ceiling": 3
+      },
+      "12": {
+        "method": "greedy_cluster_share",
+        "cost": 12.0,
+        "auroc": 0.7967,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 3.063665049401615,
+            "b": -0.13814039069071762
+          },
+          "ece_before": null,
+          "ece_after": 0.0209
+        },
+        "support_level": 2,
+        "support_ceiling": 3
+      },
+      "13": {
+        "method": "greedy_cluster_share",
+        "cost": 12.0,
+        "auroc": 0.7967,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 3.063665049401615,
+            "b": -0.13814039069071762
+          },
+          "ece_before": null,
+          "ece_after": 0.0209
+        },
+        "support_level": 2,
+        "support_ceiling": 3
+      },
+      "inf": {
+        "method": "greedy_cluster_share",
+        "cost": 12.0,
+        "auroc": 0.7967,
+        "probability": false,
+        "calibration": {
+          "type": "platt",
+          "parameters": {
+            "a": 3.063665049401615,
+            "b": -0.13814039069071762
+          },
+          "ece_before": null,
+          "ece_after": 0.0209
+        },
+        "support_level": 2,
+        "support_ceiling": 3
+      }
+    }
+  },
+  "cost_mode": "aware",
+  "min_auroc_low": 0.5,
+  "schema_version": 2,
+  "created_at": "2026-12-07T19:08:31+00:00"
+}
