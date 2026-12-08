@@ -1,0 +1,306 @@
+{
+  "model": "llama3.2-1b",
+  "date": "2026-12-07T13:44:23+00:00",
+  "device": "cpu",
+  "machine": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+  "torch": "2.10.0+cu128",
+  "transformers": "5.7.0",
+  "loaded": true,
+  "hf_id": "meta-llama/Llama-3.2-1B-Instruct",
+  "precision": "float32",
+  "load_seconds": 28.2,
+  "generation_params": {
+    "temperature": 0.7,
+    "top_p": 1.0,
+    "top_k": 0,
+    "repetition_penalty": 1.0,
+    "max_new_tokens": 32,
+    "num_samples": 10
+  },
+  "template": {
+    "chat_template": true,
+    "prompt_tail": " the capital of France?<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n",
+    "bos_token": "<|begin_of_text|>",
+    "bos_count": 1,
+    "bos_count_with_special_tokens": 2,
+    "system_role": true,
+    "think_in_prompt": false,
+    "pad_token": "<|eot_id|>",
+    "pad_is_eos": true,
+    "eos_ids": [
+      128001,
+      128008,
+      128009
+    ],
+    "stop_token_count": 2258,
+    "native_generation": {
+      "do_sample": true,
+      "temperature": 0.6,
+      "top_p": 0.9,
+      "top_k": null,
+      "repetition_penalty": null
+    }
+  },
+  "questions": [
+    {
+      "id": 0,
+      "question": "In April 1963, Lester Bowles Pearson became Prime Minister of which country?",
+      "correct": true,
+      "greedy": {
+        "text": "Canada.",
+        "tokens": 2,
+        "hit_limit": false,
+        "finite": true,
+        "think": false,
+        "ll_mean": -0.07686365861445665,
+        "ll_mean_raw": -0.07690658047795296
+      },
+      "samples": [
+        {
+          "text": "Canada.",
+          "tokens": 2,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.030483418377116323,
+          "ll_mean_raw": -0.07690684124827385
+        },
+        {
+          "text": "Canada.",
+          "tokens": 2,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.030483418377116323,
+          "ll_mean_raw": -0.07690684124827385
+        },
+        {
+          "text": "Canada.",
+          "tokens": 2,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.030483418377116323,
+          "ll_mean_raw": -0.07690684124827385
+        }
+      ],
+      "teacher_forcing": {
+        "same_token_count": true,
+        "max_abs_diff": 1.1548399925231934e-07
+      },
+      "seconds": 3.84
+    },
+    {
+      "id": 1,
+      "question": "Which US President was born Lesley Lynch King Jr?",
+      "correct": false,
+      "greedy": {
+        "text": "Lyndon B. Johnson",
+        "tokens": 5,
+        "hit_limit": false,
+        "finite": true,
+        "think": false,
+        "ll_mean": -0.2251073731458746,
+        "ll_mean_raw": -0.22519120146753266
+      },
+      "samples": [
+        {
+          "text": "Lyndon B. Johnson",
+          "tokens": 5,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.12033710899195285,
+          "ll_mean_raw": -0.22519117762567475
+        },
+        {
+          "text": "John F. Kennedy.",
+          "tokens": 5,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.5014677361039503,
+          "ll_mean_raw": -0.5284912587841972
+        },
+        {
+          "text": "John F. Kennedy",
+          "tokens": 4,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.3680552039777467,
+          "ll_mean_raw": -0.42427808066713624
+        }
+      ],
+      "teacher_forcing": {
+        "same_token_count": true,
+        "max_abs_diff": 1.5497207641601562e-06
+      },
+      "seconds": 3.5
+    },
+    {
+      "id": 2,
+      "question": "Rapidly boiling a liquid to make it thicker and more concentrated is called what?",
+      "correct": false,
+      "greedy": {
+        "text": "Evaporation.",
+        "tokens": 3,
+        "hit_limit": false,
+        "finite": true,
+        "think": false,
+        "ll_mean": -0.38993050328766304,
+        "ll_mean_raw": -0.3901833154571553
+      },
+      "samples": [
+        {
+          "text": "Evaporation.",
+          "tokens": 3,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.17228772231222442,
+          "ll_mean_raw": -0.3901842380873859
+        },
+        {
+          "text": "Boiling down.",
+          "tokens": 4,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.6080418727651704,
+          "ll_mean_raw": -0.7455973464529961
+        },
+        {
+          "text": "Evaporation.",
+          "tokens": 3,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.17228772231222442,
+          "ll_mean_raw": -0.3901842380873859
+        }
+      ],
+      "teacher_forcing": {
+        "same_token_count": true,
+        "max_abs_diff": 5.960464477539062e-07
+      },
+      "seconds": 3.15
+    },
+    {
+      "id": 3,
+      "question": "8\u00c2\u00a0 Fort Ville-Marie was the original name of which Canadian city?",
+      "correct": false,
+      "greedy": {
+        "text": "Vancouver.",
+        "tokens": 3,
+        "hit_limit": false,
+        "finite": true,
+        "think": false,
+        "ll_mean": -0.5117607265710831,
+        "ll_mean_raw": -0.5120593160390854
+      },
+      "samples": [
+        {
+          "text": "Montreal.",
+          "tokens": 3,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.5012363554754605,
+          "ll_mean_raw": -0.5586906926085552
+        },
+        {
+          "text": "Vancouver.",
+          "tokens": 3,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.31139397869507474,
+          "ll_mean_raw": -0.512059768040975
+        },
+        {
+          "text": "Vancouver",
+          "tokens": 2,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.4252125024795532,
+          "ll_mean_raw": -0.6780812442302704
+        }
+      ],
+      "teacher_forcing": {
+        "same_token_count": true,
+        "max_abs_diff": 3.993511199951172e-06
+      },
+      "seconds": 2.8
+    },
+    {
+      "id": 4,
+      "question": "\"What year did Jean-Francois Champollion publish the first correct translation of Egyptian hieroglyphs from the Rosetta Stone, the Roman Catholic Church take Galileo Galilei's \"\"Dialogue\"\" off their list of banned books, and Britain repeal the death penalty for over 100 crimes?\"",
+      "correct": true,
+      "greedy": {
+        "text": "- 1822",
+        "tokens": 4,
+        "hit_limit": false,
+        "finite": true,
+        "think": false,
+        "ll_mean": -0.5558047629892826,
+        "ll_mean_raw": -0.5560571663081646
+      },
+      "samples": [
+        {
+          "text": "- 1822",
+          "tokens": 4,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.2338656084612012,
+          "ll_mean_raw": -0.5560552533715963
+        },
+        {
+          "text": "- 1822",
+          "tokens": 4,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -0.2338656084612012,
+          "ll_mean_raw": -0.5560552533715963
+        },
+        {
+          "text": "1775, 2007, 1616, 1632.",
+          "tokens": 15,
+          "hit_limit": false,
+          "finite": true,
+          "think": false,
+          "ll_mean": -1.1928598258799563,
+          "ll_mean_raw": -1.1658783596009017
+        }
+      ],
+      "teacher_forcing": {
+        "same_token_count": true,
+        "max_abs_diff": 4.76837158203125e-06
+      },
+      "seconds": 6.56
+    }
+  ],
+  "summary": {
+    "answers": 20,
+    "empty": 0,
+    "nonfinite": 0,
+    "hit_limit": 0,
+    "think": 0,
+    "greedy_correct": 2,
+    "questions": 5,
+    "mean_greedy_tokens": 3.4,
+    "teacher_forcing_max_abs_diff": 4.76837158203125e-06,
+    "seconds_per_question": 3.97,
+    "teacher_forcing_disagreements": 0,
+    "passed": true,
+    "quirks": [
+      "template has BOS: without G3 the prompt gets a second one",
+      "no pad token: EOS used as pad",
+      "own sampling settings (ignored since G2): temperature=0.6, top_p=0.9"
+    ]
+  },
+  "passed": true
+}

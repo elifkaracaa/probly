@@ -44,10 +44,13 @@ def test_saved_profiles_vote_likelihood_mean_for_logprobs_access() -> None:
 
 
 def test_saved_profiles_with_budget_1_use_their_budget_1_tier() -> None:
+    # With the new families (llama3.2-1b and phi4-mini vote mean_token_entropy at budget 1),
+    # mean_token_entropy wins the budget-1 white-box vote.
     vote = fallback_vote(SAVED, "white_box", budget=1)
     assert vote is not None
-    assert vote.method == "likelihood_mean"
+    assert vote.method == "mean_token_entropy"
     assert "qwen3b: mean_token_entropy" in vote.evidence  # its main choice p_true_zeroshot costs 2
+    assert "phi4-mini: mean_token_entropy" in vote.evidence
 
 
 def test_saved_profiles_text_only_choice_is_not_computable_by_the_api() -> None:
