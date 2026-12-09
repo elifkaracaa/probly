@@ -37,3 +37,20 @@ Since #165 the method runs through the backend with one seed per question: AUROC
 - Long runs get slower on the Air (no fan): 7B took 7.3 s/question on 5 questions and 9.2 s/question on 200.
 - For long runs, keep the computer awake (macOS: put `caffeinate -i` in front of the command; Linux: `systemd-inhibit`; Windows: the power settings); `scripts.generate` saves after every question and resumes.
 - Load test before a long run: `uv run python -m scripts.generate --model qwen3b --n 5 --device mps`, with Activity Monitor › Memory open.
+
+## Licences and access (cross-family models)
+
+Ids, licences and gate status confirmed on each Hugging Face model page (3 Dec 2026); the same values are in
+`configs/registry/models.yaml` (`license`, `gated`). Gated access is granted per Hugging Face account: everyone
+who downloads a gated model needs their own approval and token.
+
+| Model (registry name) | Hugging Face id | Licence | Gated | Access |
+|---|---|---|---|---|
+| `qwen3-1.7b` | `Qwen/Qwen3-1.7B` | Apache-2.0 | no | open |
+| `llama3.2-1b`, `llama3.2-3b` | `meta-llama/Llama-3.2-1B-Instruct`, `meta-llama/Llama-3.2-3B-Instruct` | Llama 3.2 Community Licence (`llama3.2`) | **yes** | requested 3 Dec, approved 4 Dec (whole Llama 3.2 collection) |
+| `gemma3-1b` | `google/gemma-3-1b-it` | Gemma Terms of Use (`gemma`) | **yes** | approved 3 Dec (terms accepted through Kaggle) |
+| `phi4-mini` | `microsoft/Phi-4-mini-instruct` | MIT | no | open; loads without `trust_remote_code` |
+| `olmo2-1b` (fallback, not run) | `allenai/OLMo-2-0425-1B-Instruct` | Apache-2.0 | no | open |
+| `ollama-qwen0.5b` | Ollama `qwen2.5:0.5b` (quantized build of `Qwen/Qwen2.5-0.5B-Instruct`) | Apache-2.0 | no | local Ollama server |
+
+The OLMo id contains `0425` (the plan's "OLMo-2-1B-Instruct" is not a repository name).

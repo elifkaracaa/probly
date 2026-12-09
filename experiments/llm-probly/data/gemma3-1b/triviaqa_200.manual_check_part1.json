@@ -1,0 +1,131 @@
+{
+  "model": "gemma3-1b",
+  "part": 1,
+  "items": [
+    {
+      "id": 0,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 10,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 18,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 31,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 39,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 41,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 56,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 70,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 72,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 79,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 92,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 98,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 114,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 116,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 119,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 126,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 130,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 140,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 153,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 165,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 168,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 175,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 180,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 192,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 195,
+      "auto": true,
+      "manual": true
+    }
+  ]
+}
