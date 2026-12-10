@@ -215,6 +215,39 @@ instead of 10. The p(True) ones count only where the probe and the level-2 check
 The selector and the API need no change: the fallback rule (plan 4.3) already restricts to
 the methods that fit the backend's signals, and a served model keeps its own profile.
 
+## From #41 to this backend (conflict list)
+
+The first text-only backend was #41 (branch `f2-text-only-backend`, by Person F). It was closed unmerged on
+30 Nov (`docs/decisions.md`, 28 Nov) and kept as a next step in #133. This section records why it could not
+be merged as it was and how each point was resolved.
+
+**Textual conflicts** (`git merge-tree` of the branch against main):
+
+| Checked against | Main ahead by | Conflicting files |
+|---|---|---|
+| main `8b917a43` (3 Dec) | 95 commits | `common/nli_matrix.py` |
+| main `fef6ee54` (5 Dec) | 170 commits | `common/nli_matrix.py`, `methods/_se_common.py` |
+
+- `common/nli_matrix.py`: the branch let `se_and_dse` take `samples_ll_mean=None` and return `nan` for SE.
+  Main had changed the same lines (role codes and docstrings, shared NLI rule helpers, cache-miss logging).
+- `methods/_se_common.py` (new on 5 Dec): Person C's semantic PR (`174f50d5`, "SE fails without likelihoods,
+  discrete SE works", with the semantic checks and results keyed by the semantic setup).
+- Resolution: both files are main's versions. The branch's NaN change and its NaN test were dropped.
+
+**Merged cleanly but had to change:**
+
+| # | Problem on the branch | Resolution |
+|---|---|---|
+| 1 | 23 "F2" role codes in docstrings, comments and both commit subjects | removed; one new commit without role code (rebase, 6 Dec) |
+| 2 | SE returned `nan` on rows without likelihoods, stored as `failed=False`; `json.dump` writes `NaN` (invalid JSON); against CONTRACT rule 3 | already fixed on main: `MissingLikelihoodsError` in `methods/_se_common.py` marks the row failed, discrete SE uses equal weights |
+| 3 | Two extra registry entries `verbalized_2s_api`, `p_true_empirical_api` (22 instead of 20, against the unchanged-cost check of the capabilities PR) | dropped in #160; since #165 the existing methods call `backend.chat()` (`common/self_eval.py`) |
+| 4 | A parallel pipeline (`generate_api.py`, `score_api_cache.py`, `common/text_only.py`) beside `generate.py`, with self-eval rules from before #147 | removed in #160; generation dispatches through `load_backend` and `models.yaml` (`backend: openai_compat`) |
+| 5 | v2-style cache meta for the Ollama cache | cache regenerated through the backend as v3 (log-prob fields `null`, `logprob_source: null`) |
+| 6 | Only 4 methods scored on the Ollama cache | 8 text-only methods through the normal runner (results above); `verbalized_2s` and `p_true_empirical` run through `backend.chat()` since #165, their Ollama results are still to add |
+| 7 | `docs/positioning.md` listed #39 and #41 as open; #133 said the branch was up to date with main | `positioning.md` updated; the state is recorded here and on #133 |
+
+What was kept from #41: the standard-library client (`common/openai_client.py`) and the access-level idea.
+
 ## Still to come
 
 - **Self-evaluation on the Ollama model:** #165 runs `verbalized_2s` and `p_true_empirical`

@@ -1,0 +1,131 @@
+{
+  "model": "phi4-mini",
+  "part": 2,
+  "items": [
+    {
+      "id": 2,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 16,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 18,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 29,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 40,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 58,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 63,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 71,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 77,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 81,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 86,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 92,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 101,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 108,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 112,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 122,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 125,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 130,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 135,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 139,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 148,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 159,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 162,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 172,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 191,
+      "auto": false,
+      "manual": false
+    }
+  ]
+}

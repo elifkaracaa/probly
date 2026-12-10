@@ -24,9 +24,9 @@ to use for your model, what that method costs, and what the confidence means.
 
 | Feature | Evidence |
 |---|---|
-| API that returns answer, chosen method, confidence and cost (`POST /uncertainty`) | [#39](https://github.com/elifkaracaa/probly/pull/39) *(open)* |
+| API that returns answer, chosen method, confidence and cost (`POST /uncertainty`) | [#39](https://github.com/elifkaracaa/probly/pull/39) (merged) |
 | Demo and runnable example generated from the real profiles | [#77](https://github.com/elifkaracaa/probly/pull/77), [#79](https://github.com/elifkaracaa/probly/pull/79), [#121](https://github.com/elifkaracaa/probly/pull/121) |
-| Models behind an OpenAI-compatible API (text-only methods) | [#41](https://github.com/elifkaracaa/probly/pull/41) *(open)* |
+| Models behind an OpenAI-compatible API (text-only methods) | [#160](https://github.com/elifkaracaa/probly/pull/160) (from [#41](https://github.com/elifkaracaa/probly/pull/41), closed) |
 
 ## Where LM-Polygraph is ahead
 
@@ -36,7 +36,7 @@ to use for your model, what that method costs, and what the confidence means.
 | Claim-level uncertainty | Yes | Out of scope |
 | Density / training-based methods | Yes (e.g. Mahalanobis, RDE) | Out of scope |
 | Normalized [0, 1] confidence | Yes, several normalization methods | One calibration per model (Platt or isotonic), saved in the profile |
-| API-hosted models | Any OpenAI-compatible service | Text-only methods, in progress ([#41](https://github.com/elifkaracaa/probly/pull/41) *(open)*) |
+| API-hosted models | Any OpenAI-compatible service | Text-only methods through `OpenAICompatBackend` ([#160](https://github.com/elifkaracaa/probly/pull/160)); results in `docs/api_backend.md` |
 | Published benchmark | [TACL 2025](https://aclanthology.org/2025.tacl-1.11.pdf) | TriviaQA-1000 + MMLU, 0.5B to 7B + SmolLM2 ([#43](https://github.com/elifkaracaa/probly/pull/43)) |
 
 ## Benchmark and pipeline work already merged

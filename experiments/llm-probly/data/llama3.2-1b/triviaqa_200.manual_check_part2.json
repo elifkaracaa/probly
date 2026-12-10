@@ -1,0 +1,131 @@
+{
+  "model": "llama3.2-1b",
+  "part": 2,
+  "items": [
+    {
+      "id": 10,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 22,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 25,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 36,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 44,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 51,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 57,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 60,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 70,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 81,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 87,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 100,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 108,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 110,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 114,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 117,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 120,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 132,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 151,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 155,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 169,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 175,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 181,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 184,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 199,
+      "auto": true,
+      "manual": true
+    }
+  ]
+}

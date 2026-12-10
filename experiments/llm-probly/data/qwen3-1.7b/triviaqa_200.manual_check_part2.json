@@ -1,0 +1,131 @@
+{
+  "model": "qwen3-1.7b",
+  "part": 2,
+  "items": [
+    {
+      "id": 4,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 18,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 23,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 31,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 36,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 55,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 71,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 77,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 82,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 98,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 103,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 108,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 115,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 119,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 131,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 134,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 137,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 148,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 157,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 160,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 166,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 169,
+      "auto": true,
+      "manual": true
+    },
+    {
+      "id": 178,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 191,
+      "auto": false,
+      "manual": false
+    },
+    {
+      "id": 197,
+      "auto": false,
+      "manual": false
+    }
+  ]
+}
