@@ -17,7 +17,7 @@ import json
 
 from common.data import cache_path, load_jsonl
 from common.io import RESULTS_ROOT
-from common.summary import compare_models, find_models, method_by_model, to_markdown
+from common.summary import compare_models, find_models, method_by_model, shown_precision, to_markdown
 
 METRICS = {
     "auroc": "AUROC (higher is better, 0.5 = random)",
@@ -37,9 +37,10 @@ def parse_args() -> argparse.Namespace:
 
 
 def precision_of(model: str, n: int, dataset: str) -> str:
-    """Precision from the cache's meta file, or "unknown" for old caches."""
+    """Precision from the cache's meta file, "server" for a model behind a server, "unknown" for old caches."""
     meta = cache_path(model, n, dataset, suffix=".meta.json")
-    return json.loads(meta.read_text())["settings"]["precision"] if meta.exists() else "unknown"
+    recorded = json.loads(meta.read_text())["settings"].get("precision") if meta.exists() else None
+    return shown_precision(model, recorded)
 
 
 def main() -> None:

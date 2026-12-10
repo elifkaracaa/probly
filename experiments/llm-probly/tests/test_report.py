@@ -41,6 +41,13 @@ def test_pick_is_the_cheapest_tied_method():
     assert report.pick_method(t) == "msp"  # cost 1 beats cost 2
 
 
+def test_an_exact_tie_is_broken_by_name_in_any_file_order():
+    # MMLU: msp and likelihood_mean score a one-letter answer identically (same cost, same AUROC).
+    rows = [("msp", 0.768, "tied"), ("likelihood_mean", 0.768, "tied"), ("p_true_zeroshot", 0.769, "best")]
+    assert report.pick_method(table(rows)) == "likelihood_mean"
+    assert report.pick_method(table(rows[::-1])) == "likelihood_mean"
+
+
 def test_higher_auroc_breaks_a_cost_tie():
     t = table([("msp", 0.82, "tied"), ("mean_token_entropy", 0.83, "best"), ("likelihood_mean", 0.81, "tied")])
     assert report.pick_method(t) == "mean_token_entropy"

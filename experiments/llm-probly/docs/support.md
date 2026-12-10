@@ -68,9 +68,20 @@ Each file holds `{"model": ..., "checks": {name: {"passed", "value", "source", "
 later record with the same name replaces the earlier one. A recorded `sanity_auroc:<method>`
 wins over the file in `results/sanity/`.
 
-## Today (3 Dec, TriviaQA-200)
+## State on 8 Dec (TriviaQA-200, all ten models)
 
-95 pairs have a result (19 methods x 5 models; `decomposed_semantic_entropy` is opt-in and
-never ran). None is proved at level 1 yet, because meta version 3 does not exist. Three pairs
-already have a failed check: `p_true_empirical` on qwen0.5b and smollm2-1.7b (parse rate
-0.933 and 0.948, needs 0.95) and on qwen7b (6.5 % failed questions).
+171 pairs have a result (19 methods x 9 Hugging Face models, plus the text-only methods of the
+Ollama model). Proved by the checks: **99 at level 2 (validated)** and 52 at level 1 (runs); none at
+level 3 yet, because no hand label check is recorded (`label_check:triviaqa`). Run `cli support`
+for the matrix. The numbers come from the committed files only: untracked local caches or records
+(e.g. old sanity runs) change them, so check `git status` first if `cli support` disagrees.
+
+- Level 2 on the four rescored Qwen caches (log-prob agreement recorded by `rescore_cache.py`) and
+  on the new families where their checks are recorded; the semantic methods use the shared probe
+  record of their semantic model.
+- smollm2-1.7b stays at level 0: its cache is still version 2 ("rescore the cache").
+- Failed checks (they cap the ceiling, see `cli support --explain <model>:<method>`):
+  - `p_true_empirical`: parse rate below 0.95 on qwen0.5b (0.927), qwen7b (0.831) and smollm2-1.7b
+    (0.948); on qwen7b also 6.5 % failed questions;
+  - `p_true_zeroshot` and `cocoa_p_true`: sanity AUROC below 0.8 on qwen0.5b (0.75) and
+    llama3.2-1b (0.79).

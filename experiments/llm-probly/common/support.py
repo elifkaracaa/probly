@@ -51,7 +51,6 @@ META_VERSION = 3
 MIN_COVERAGE = 0.9
 MIN_SANITY_AUROC = 0.8
 MIN_PARSE_RATE = 0.95
-LOGPROB_TOLERANCE = 1e-4
 EXACT_LABEL_DATASETS = frozenset({"mmlu"})
 """Datasets whose labels are exact by construction (the answer letter), so they need no label check."""
 
@@ -278,7 +277,8 @@ def level2_checks(method: str, record: dict[str, Any], records: dict[str, dict[s
     - methods that use the semantic model: its probe checks (``semantic_probe:<tag>``, with the tag
       the record stores in ``"nli"``, looked up in the shared file of the semantic models);
     - methods that read token log-probabilities or the full distribution: raw and teacher-forced
-      log-probs agree within 1e-4 (``logprob_agreement``);
+      log-probs agree within the tolerance of the cache's precision, as ``scripts/rescore_cache.py``
+      records it (``logprob_agreement``);
     - a method without any of these has no correctness check yet, so it stays pending.
 
     Args:
